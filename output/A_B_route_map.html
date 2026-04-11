@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_760b163aba951b01b8f34545e13bda9b {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    
+            <div class="folium-map" id="map_760b163aba951b01b8f34545e13bda9b" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_760b163aba951b01b8f34545e13bda9b = L.map(
+                "map_760b163aba951b01b8f34545e13bda9b",
+                {
+                    center: [52.527759, 13.302929],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 13,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_48402bca38876c48253d1ddbb7bd9cb6 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_48402bca38876c48253d1ddbb7bd9cb6.addTo(map_760b163aba951b01b8f34545e13bda9b);
+        
+    
+            var marker_e6593975b5cd6fc7348415a81b4b7ea1 = L.marker(
+                [52.527759, 13.302929],
+                {
+}
+            ).addTo(map_760b163aba951b01b8f34545e13bda9b);
+        
+    
+        var popup_dcfb866feb8eedd7552afe4489022950 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_abf322e22b49c8fe9a083188c91e6f86 = $(`<div id="html_abf322e22b49c8fe9a083188c91e6f86" style="width: 100.0%; height: 100.0%;">Start (52.527759, 13.302929)</div>`)[0];
+                popup_dcfb866feb8eedd7552afe4489022950.setContent(html_abf322e22b49c8fe9a083188c91e6f86);
+            
+        
+
+        marker_e6593975b5cd6fc7348415a81b4b7ea1.bindPopup(popup_dcfb866feb8eedd7552afe4489022950)
+        ;
+
+        
+    
+    
+            var marker_cc65338d3f1ce6ad4e1786d29441df8a = L.marker(
+                [52.520008, 13.404954],
+                {
+}
+            ).addTo(map_760b163aba951b01b8f34545e13bda9b);
+        
+    
+        var popup_6fddcd97f59dce8fd3b539eb8db42db6 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_d40a422cec384d4873a958268974182b = $(`<div id="html_d40a422cec384d4873a958268974182b" style="width: 100.0%; height: 100.0%;">Destination — 6.96 km from start</div>`)[0];
+                popup_6fddcd97f59dce8fd3b539eb8db42db6.setContent(html_d40a422cec384d4873a958268974182b);
+            
+        
+
+        marker_cc65338d3f1ce6ad4e1786d29441df8a.bindPopup(popup_6fddcd97f59dce8fd3b539eb8db42db6)
+        ;
+
+        
+    
+    
+
+        function geo_json_809cc2e0dab646d0c98f4507d67fb300_onEachFeature(feature, layer) {
+
+            layer.on({
+            });
+        };
+        var geo_json_809cc2e0dab646d0c98f4507d67fb300 = L.geoJson(null, {
+                onEachFeature: geo_json_809cc2e0dab646d0c98f4507d67fb300_onEachFeature,
+            
+            ...{
+}
+        });
+
+        function geo_json_809cc2e0dab646d0c98f4507d67fb300_add (data) {
+            geo_json_809cc2e0dab646d0c98f4507d67fb300
+                .addData(data);
+        }
+            geo_json_809cc2e0dab646d0c98f4507d67fb300_add({"bbox": [13.30195, 52.513887, 13.404964, 52.527409], "features": [{"bbox": [13.30195, 52.513887, 13.404964, 52.527409], "geometry": {"coordinates": [[13.302351, 52.527409], [13.302223, 52.527135], [13.302169, 52.527073], [13.302483, 52.526967], [13.302268, 52.526507], [13.302208, 52.526382], [13.302143, 52.526247], [13.302124, 52.526206], [13.302023, 52.525996], [13.30195, 52.525839], [13.3022, 52.525813], [13.302581, 52.525751], [13.302602, 52.525747], [13.303056, 52.525675], [13.303282, 52.525638], [13.30335, 52.525627], [13.303501, 52.525603], [13.303776, 52.525595], [13.304559, 52.525691], [13.304775, 52.525703], [13.304842, 52.525704], [13.305022, 52.525706], [13.305376, 52.525711], [13.305551, 52.525682], [13.305747, 52.525671], [13.305992, 52.525674], [13.306196, 52.525678], [13.306413, 52.525679], [13.306578, 52.525682], [13.306897, 52.52572], [13.307085, 52.525721], [13.30801, 52.525724], [13.30808, 52.525725], [13.308136, 52.525725], [13.309876, 52.525739], [13.311818, 52.525756], [13.313532, 52.525761], [13.313752, 52.525762], [13.313819, 52.525763], [13.314216, 52.525768], [13.314724, 52.525775], [13.314896, 52.525777], [13.315043, 52.525779], [13.315548, 52.525783], [13.315703, 52.525784], [13.315827, 52.525785], [13.315998, 52.525787], [13.316813, 52.525795], [13.317565, 52.5258], [13.317627, 52.5258], [13.317807, 52.525803], [13.318068, 52.525809], [13.318301, 52.525811], [13.318622, 52.525812], [13.319294, 52.525821], [13.319617, 52.525825], [13.320257, 52.525837], [13.320405, 52.525839], [13.32047, 52.525839], [13.320521, 52.525839], [13.320905, 52.52583], [13.321171, 52.5258], [13.32127, 52.525789], [13.321378, 52.525775], [13.322051, 52.525691], [13.322397, 52.525648], [13.323198, 52.525549], [13.323289, 52.525537], [13.323318, 52.525532], [13.323917, 52.525424], [13.324421, 52.525307], [13.324703, 52.525232], [13.325018, 52.525154], [13.325861, 52.524932], [13.326118, 52.52485], [13.326397, 52.524747], [13.326896, 52.52456], [13.32696, 52.524536], [13.327468, 52.524346], [13.327709, 52.524272], [13.328088, 52.524171], [13.328146, 52.524156], [13.328273, 52.524122], [13.328297, 52.524115], [13.32892, 52.52397], [13.329352, 52.523862], [13.329423, 52.523806], [13.329636, 52.523734], [13.329605, 52.523615], [13.329584, 52.523446], [13.329528, 52.52291], [13.329663, 52.522849], [13.330162, 52.522654], [13.330434, 52.522547], [13.33065, 52.522462], [13.330796, 52.522405], [13.330999, 52.522325], [13.331374, 52.522178], [13.331517, 52.522122], [13.332503, 52.521734], [13.332845, 52.521601], [13.333507, 52.521341], [13.333702, 52.521263], [13.333857, 52.521202], [13.334057, 52.521121], [13.334734, 52.52085], [13.335002, 52.520743], [13.335426, 52.520573], [13.335646, 52.520488], [13.335804, 52.520427], [13.336087, 52.520315], [13.336188, 52.520275], [13.33698, 52.519962], [13.337131, 52.519911], [13.337331, 52.519844], [13.337579, 52.519763], [13.337779, 52.519699], [13.337998, 52.519644], [13.338747, 52.519328], [13.338907, 52.519262], [13.339104, 52.519149], [13.339356, 52.519009], [13.339712, 52.518858], [13.339909, 52.518775], [13.340103, 52.518693], [13.34044, 52.518554], [13.340657, 52.518465], [13.340854, 52.518378], [13.341831, 52.517959], [13.342019, 52.517878], [13.342135, 52.517828], [13.342161, 52.517817], [13.343907, 52.517073], [13.344654, 52.516755], [13.34475, 52.516714], [13.345114, 52.516559], [13.34594, 52.516207], [13.34807, 52.5153], [13.348698, 52.515032], [13.348895, 52.514925], [13.349104, 52.51471], [13.349084, 52.514668], [13.349057, 52.514567], [13.349065, 52.514431], [13.349113, 52.514303], [13.349231, 52.514162], [13.34941, 52.514039], [13.349698, 52.513933], [13.349892, 52.513896], [13.350173, 52.513887], [13.350339, 52.513901], [13.350576, 52.513959], [13.35084, 52.514081], [13.351026, 52.514248], [13.351276, 52.514379], [13.351552, 52.514496], [13.351736, 52.514543], [13.352386, 52.514591], [13.354382, 52.514719], [13.354568, 52.514731], [13.357019, 52.514887], [13.35897, 52.515013], [13.360628, 52.51512], [13.364197, 52.515351], [13.36606, 52.515472], [13.366161, 52.515479], [13.366272, 52.515486], [13.368563, 52.515633], [13.368637, 52.515638], [13.369208, 52.515675], [13.369874, 52.515714], [13.370105, 52.515729], [13.37123, 52.515802], [13.376726, 52.516156], [13.376916, 52.516169], [13.376892, 52.516276], [13.376962, 52.51644], [13.377051, 52.51652], [13.377271, 52.516663], [13.377325, 52.516729], [13.377356, 52.516834], [13.377351, 52.516964], [13.377344, 52.516995], [13.377199, 52.517332], [13.37697, 52.517782], [13.377403, 52.517869], [13.378316, 52.517932], [13.380449, 52.518071], [13.380534, 52.517625], [13.38058, 52.517386], [13.380625, 52.51715], [13.38063, 52.517126], [13.380637, 52.517085], [13.380735, 52.516619], [13.380859, 52.516346], [13.381915, 52.516414], [13.38294, 52.516482], [13.383441, 52.516516], [13.383588, 52.516526], [13.383988, 52.516552], [13.384295, 52.516572], [13.384885, 52.516609], [13.385126, 52.516625], [13.385822, 52.51667], [13.38653, 52.516716], [13.387404, 52.516772], [13.387823, 52.516799], [13.388849, 52.516865], [13.39001, 52.51694], [13.390702, 52.516985], [13.391981, 52.517072], [13.392437, 52.517102], [13.393012, 52.517143], [13.393173, 52.517185], [13.393421, 52.517236], [13.395146, 52.517349], [13.396297, 52.517422], [13.397424, 52.517494], [13.397941, 52.517527], [13.398086, 52.517537], [13.398189, 52.517543], [13.39893, 52.517587], [13.399178, 52.517609], [13.399416, 52.51765], [13.39979, 52.517754], [13.40108, 52.518251], [13.402031, 52.518612], [13.402702, 52.518873], [13.403118, 52.519055], [13.403758, 52.519379], [13.404811, 52.519918], [13.404964, 52.520001]], "type": "LineString"}, "properties": {"segments": [{"distance": 8159.4, "duration": 1305.8, "steps": [{"distance": 39.5, "duration": 9.5, "instruction": "Head south", "name": "-", "type": 11, "way_points": [0, 2]}, {"distance": 24.3, "duration": 5.8, "instruction": "Turn left onto Brahestra\u00dfe", "name": "Brahestra\u00dfe", "type": 0, "way_points": [2, 3]}, {"distance": 130.5, "duration": 31.3, "instruction": "Turn right onto Tauroggener Stra\u00dfe", "name": "Tauroggener Stra\u00dfe", "type": 1, "way_points": [3, 9]}, {"distance": 278.4, "duration": 68.2, "instruction": "Turn left onto Osnabr\u00fccker Stra\u00dfe", "name": "Osnabr\u00fccker Stra\u00dfe", "type": 0, "way_points": [9, 25]}, {"distance": 1650.3, "duration": 270.6, "instruction": "Continue straight onto Kaiserin-Augusta-Allee", "name": "Kaiserin-Augusta-Allee", "type": 6, "way_points": [25, 87]}, {"distance": 92.0, "duration": 22.4, "instruction": "Turn right onto Gotzkowskystra\u00dfe", "name": "Gotzkowskystra\u00dfe", "type": 1, "way_points": [87, 90]}, {"distance": 1612.2, "duration": 281.6, "instruction": "Turn left onto Levetzowstra\u00dfe", "name": "Levetzowstra\u00dfe", "type": 0, "way_points": [90, 140]}, {"distance": 1982.9, "duration": 243.5, "exit_number": 3, "instruction": "Enter the roundabout and take the 3rd exit onto Stra\u00dfe des 17. Juni, B 2, B 5", "name": "Stra\u00dfe des 17. Juni, B 2, B 5", "type": 7, "way_points": [140, 174]}, {"distance": 192.4, "duration": 35.1, "instruction": "Turn left onto Ebertstra\u00dfe, B 2, B 5", "name": "Ebertstra\u00dfe, B 2, B 5", "type": 0, "way_points": [174, 184]}, {"distance": 238.1, "duration": 37.3, "instruction": "Turn right onto Dorotheenstra\u00dfe, B 2", "name": "Dorotheenstra\u00dfe, B 2", "type": 1, "way_points": [184, 187]}, {"distance": 194.2, "duration": 34.7, "instruction": "Turn right onto Wilhelmstra\u00dfe, B 2", "name": "Wilhelmstra\u00dfe, B 2", "type": 1, "way_points": [187, 194]}, {"distance": 1724.6, "duration": 266.0, "instruction": "Turn left onto Unter den Linden, B 2", "name": "Unter den Linden, B 2", "type": 0, "way_points": [194, 231]}, {"distance": 0.0, "duration": 0.0, "instruction": "Arrive at Unter den Linden, B 2, on the left", "name": "-", "type": 10, "way_points": [231, 231]}]}], "summary": {"distance": 8159.4, "duration": 1305.8}, "way_points": [0, 231]}, "type": "Feature"}], "metadata": {"attribution": "openrouteservice.org | OpenStreetMap contributors", "engine": {"build_date": "2025-10-31T12:33:09Z", "graph_date": "2026-02-28T14:36:19Z", "osm_date": "2026-02-09T01:00:01Z", "version": "9.5.0"}, "query": {"coordinates": [[13.302929, 52.527759], [13.404954, 52.520008]], "format": "geojson", "profile": "driving-car", "profileName": "driving-car"}, "service": "routing", "timestamp": 1772907456438}, "type": "FeatureCollection"});
+        geo_json_809cc2e0dab646d0c98f4507d67fb300.setStyle(function(feature) {return feature.properties.style;});
+
+        
+    
+            geo_json_809cc2e0dab646d0c98f4507d67fb300.addTo(map_760b163aba951b01b8f34545e13bda9b);
+        
+</script>
+</html>

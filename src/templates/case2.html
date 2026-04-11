@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Destination - Route Mapping</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card h1 {
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .card .subtitle {
+            color: #666;
+            margin-bottom: 2rem;
+        }
+        
+        .start-info {
+            background: #e9ecef;
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .start-info strong {
+            color: #667eea;
+        }
+        
+        .destination-list {
+            list-style: none;
+            margin-bottom: 2rem;
+        }
+        
+        .destination-list li {
+            padding: 1rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .destination-list li:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .destination-list li.selected {
+            border-color: #667eea;
+            background: #e8eaf6;
+        }
+        
+        .destination-list .number {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 1rem;
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 1.5rem;
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .flash-messages {
+            margin-bottom: 1.5rem;
+        }
+        
+        .flash {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .flash.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <a href="/app" class="back-link">← Back to Main App</a>
+        
+        <div class="card">
+            <h1>Case 2: Point to Point Route</h1>
+            <p class="subtitle">Select your destination from the list below</p>
+            
+            <div class="start-info">
+                <strong>Start Location:</strong> {{ start_name }}
+            </div>
+            
+            <form id="destination-form" method="POST" action="/app/case2">
+                <ul class="destination-list">
+                    {% for dest in destinations %}
+                        <li onclick="selectDestination({{ dest.index }})">
+                            <span class="number">{{ dest.index + 1 }}</span>
+                            {{ dest.name }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                
+                <input type="hidden" id="destination_index" name="destination_index" value="">
+                
+                <button type="submit" id="submit-btn" class="btn" disabled>Calculate Route</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        let selectedIndex = null;
+        
+        function selectDestination(index) {
+            // Remove previous selection
+            document.querySelectorAll('.destination-list li').forEach(li => {
+                li.classList.remove('selected');
+            });
+            
+            // Add selection to clicked item
+            event.currentTarget.classList.add('selected');
+            
+            // Update hidden input
+            document.getElementById('destination_index').value = index;
+            
+            // Enable submit button
+            document.getElementById('submit-btn').disabled = false;
+            
+            selectedIndex = index;
+        }
+    </script>
+</body>
+</html>

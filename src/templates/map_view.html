@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Charge - Mapa de Rotas</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .header {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 1.2rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .user-info span {
+            color: #666;
+        }
+        
+        .user-info .role {
+            background: #667eea;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .back-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .language-selector select {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+        
+        .main-content {
+            padding: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .controls {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .controls h2 {
+            color: #333;
+            font-size: 1rem;
+            margin-right: auto;
+        }
+        
+        .location-select-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        
+        .location-select-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .location-select-wrapper label {
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .location-select {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            font-size: 1rem;
+            min-width: 180px;
+            background: white;
+        }
+        
+        .location-select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .location-select[readonly] {
+            background-color: #f5f5f5;
+            cursor: pointer;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn-toggle {
+            background: #28a745;
+        }
+        
+        .btn-toggle:hover {
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .btn-toggle.hidden {
+            background: #dc3545;
+        }
+        
+        .btn-toggle.hidden:hover {
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+        
+        .map-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+        
+        #map {
+            height: 600px;
+            width: 100%;
+        }
+        
+        .route-info {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-top: 1rem;
+            display: none;
+        }
+        
+        .route-info.show {
+            display: block;
+        }
+        
+        .route-info h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .route-info p {
+            color: #666;
+        }
+        
+        .flash-messages {
+            margin-bottom: 1rem;
+        }
+        
+        .flash {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .flash.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .flash.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .modal {
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .close-modal {
+            font-size: 2rem;
+            color: #999;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .close-modal:hover {
+            color: #333;
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        .problem-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .problem-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .problem-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .problem-option input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        
+        .problem-option input[type="radio"]:checked + span {
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+        
+        .btn-secondary {
+            padding: 0.75rem 1.5rem;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .btn-primary {
+            padding: 0.75rem 1.5rem;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .btn-primary:hover {
+            background: #c82333;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <a href="/app" class="back-link">← Voltar ao Painel</a>
+        </div>
+        <h1>🗺️ Easy Charge - Navegação</h1>
+        <div class="user-info">
+            <div class="language-selector">
+                <label for="language-select">🌐</label>
+                <select id="language-select" onchange="changeLanguage(this.value)">
+                    <option value="pt-BR" selected>Português</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            <span>Bem-vindo, <strong>{{ user.username }}</strong></span>
+            <span class="role">{{ user.role }}</span>
+            <a href="/logout" class="logout-btn">Sair</a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="controls">
+            <h2>🗺️ Planejador de Rotas</h2>
+            
+            <div class="location-select-group">
+                <div class="location-select-wrapper">
+                    <label for="start-location-display">Partida (Clique no Mapa)</label>
+                    <input type="text" id="start-location-display" class="location-select" placeholder="Clique no mapa para selecionar" readonly>
+                </div>
+                
+                <div class="location-select-wrapper">
+                    <label for="destination-select">Chegada</label>
+                    <select id="destination-select" class="location-select" onchange="updateDestination()">
+                        <option value="">Selecione um destino...</option>
+                        {% for loc in all_locations %}
+                            <option value="{{ loc.index }}">{{ loc.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <button id="toggle-destinations" class="btn btn-toggle" onclick="toggleDestinations()">
+                Mostrar Destinos
+            </button>
+            
+            <button id="calculate-route" class="btn" onclick="calculateRoute()" disabled>
+                Calcular Rota
+            </button>
+            
+            <button id="share-route" class="btn" onclick="generateShareUrl()" disabled style="background: #ccc; color: #666;">
+                Compartilhar Rota
+            </button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Calculando rota...</p>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+        
+        <div class="route-info" id="route-info">
+            <h3>✅ Rota Calculada</h3>
+            <p>De: <strong id="start-name"></strong> → Para: <strong id="dest-name"></strong></p>
+        </div>
+    </div>
+    
+    <!-- Modal de Reportar Problema -->
+    <div id="problem-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠ Reportar Problema</h3>
+                <span class="close-modal" onclick="closeProblemModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <p><strong id="problem-point-name"></strong></p>
+                <p style="color: #666; font-size: 0.9rem; margin-bottom: 1rem;">Selecione o tipo de problema:</p>
+                <div class="problem-options">
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="not_working" required>
+                        <span>Carregador não está funcionando</span>
+                    </label>
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="incompatible_connector">
+                        <span>Conector incompatível ou danificado</span>
+                    </label>
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="no_power">
+                        <span>Não está fornecendo energia</span>
+                    </label>
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="inaccessible">
+                        <span>Ponto inacessível (bloqueado/fechado)</span>
+                    </label>
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="occupied_by_ice">
+                        <span>Vaga ocupada por veículo não elétrico</span>
+                    </label>
+                    <label class="problem-option">
+                        <input type="radio" name="problem-type" value="damaged_equipment">
+                        <span>Equipamento danificado fisicamente</span>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeProblemModal()">Cancelar</button>
+                <button class="btn-primary" onclick="submitProblemReport()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leaflet JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    
+    <script>
+        // Translation dictionary
+        const translations = {
+            'pt-BR': {
+                backLink: '← Voltar ao Painel',
+                title: '🗺️ Aplicativo de Navegação',
+                logout: 'Sair',
+                welcome: 'Bem-vindo',
+                language: 'Português',
+                heading: '🗺️ Planejador de Rotas',
+                startLabel: 'Partida (Clique no Mapa)',
+                destinationLabel: 'Chegada',
+                selectDestination: 'Selecione um destino...',
+                showDestinations: 'Mostrar Destinos',
+                hideDestinations: 'Ocultar Destinos',
+                calculateRoute: 'Calcular Rota',
+                calculating: 'Calculando rota...',
+                routeCalculated: '✅ Rota Calculada',
+                from: 'De:',
+                to: 'Para:',
+                clickMapToSelect: 'Clique no mapa para selecionar'
+            },
+            'en': {
+                backLink: '← Back to Dashboard',
+                title: '🗺️ Navigation Application',
+                logout: 'Logout',
+                welcome: 'Welcome',
+                language: 'English',
+                heading: '🗺️ Route Planner',
+                startLabel: 'Departure (Click on Map)',
+                destinationLabel: 'Arrival',
+                selectDestination: 'Select a destination...',
+                showDestinations: 'Show Destinations',
+                hideDestinations: 'Hide Destinations',
+                calculateRoute: 'Calculate Route',
+                calculating: 'Calculating route...',
+                routeCalculated: '✅ Route Calculated',
+                from: 'From:',
+                to: 'To:',
+                clickMapToSelect: 'Click on map to select'
+            }
+        };
+        
+        let currentLanguage = 'pt-BR';
+        let destinationsVisible = false;
+        let currentStartLat = null;
+        let currentStartLng = null;
+        let currentStartName = null;
+        let currentDestinationIndex = null;
+        let allLocationsData = {{ all_locations|tojson }};
+        let startMarker = null;
+        let map = null;
+        let markersLayer = null;
+        let routeLayer = null;
+        
+        // Initialize map
+        function initializeMap() {
+            console.log('[MAP] Initializing Leaflet map...');
+            
+            // Create map centered on Berlin
+            const berlin = [52.52, 13.405];
+            map = L.map('map').setView(berlin, 13);
+            
+            // Add tile layer
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
+            
+            // Create layer groups
+            markersLayer = L.layerGroup().addTo(map);
+            routeLayer = L.layerGroup().addTo(map);
+            
+            // Add click listener to map
+            map.on('click', function(e) {
+                console.log('[MAP] Click detected at:', e.latlng);
+                handleMapClick(e.latlng.lat, e.latlng.lng);
+            });
+            
+            // Add markers for all charging points
+            addChargingPointMarkers();
+            
+            // Processar parâmetros de URL pré-selecionados
+            const preSelectedOrigin = {{ pre_selected_origin|tojson if pre_selected_origin else 'null' }};
+            const preSelectedDestination = {{ pre_selected_destination|tojson if pre_selected_destination else 'null' }};
+            
+            if (preSelectedOrigin) {
+                console.log('[MAP] Pre-selected origin from URL:', preSelectedOrigin);
+                currentStartLat = preSelectedOrigin.lat;
+                currentStartLng = preSelectedOrigin.lng;
+                currentStartName = preSelectedOrigin.name;
+                document.getElementById('start-location-display').value = currentStartName;
+                
+                startMarker = L.marker([currentStartLat, currentStartLng], {
+                    icon: L.icon({
+                        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).bindPopup(`Partida: ${currentStartName}`).addTo(map);
+                
+                map.setView([currentStartLat, currentStartLng], 15);
+            }
+            
+            if (preSelectedDestination) {
+                console.log('[MAP] Pre-selected destination from URL:', preSelectedDestination);
+                currentDestinationIndex = preSelectedDestination;
+                document.getElementById('destination-select').value = preSelectedDestination;
+                document.getElementById('calculate-route').disabled = false;
+            }
+            
+            console.log('[MAP] Map initialized successfully');
+        }
+        
+        function addChargingPointMarkers() {
+            console.log('[MAP] Adding charging point markers...');
+            
+            allLocationsData.forEach(function(loc) {
+                const availability = loc.availability || 'Desconhecido';
+                let color = 'gray';
+                let iconColor = '#999';
+                
+                if (availability === 'Livre') {
+                    color = 'green';
+                    iconColor = '#28a745';
+                } else if (availability === 'Ocupado') {
+                    color = 'red';
+                    iconColor = '#dc3545';
+                } else if (availability === 'Em manutenção') {
+                    color = 'orange';
+                    iconColor = '#fd7e14';
+                } else if (availability === 'Desativado') {
+                    color = 'gray';
+                    iconColor = '#6c757d';
+                }
+                
+                const popupContent = `
+                    <div style="font-family: Arial; width: 280px; padding: 10px;">
+                        <h4 style="margin: 0 0 12px 0; color: #333; border-bottom: 2px solid #667eea; padding-bottom: 8px;">${loc.name}</h4>
+                        <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="font-weight: bold; color: #666; padding: 8px 0; width: 40%;">Endereço:</td>
+                                <td style="color: #333; padding: 8px 0;">${loc.address || 'N/D'}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="font-weight: bold; color: #666; padding: 8px 0;">Tipo:</td>
+                                <td style="color: #333; padding: 8px 0;">${(loc.location_type || 'N/D').replace(/_/g, ' ')}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="font-weight: bold; color: #666; padding: 8px 0;">Conector:</td>
+                                <td style="color: #333; padding: 8px 0;">${loc.connector_type || 'N/D'}</td>
+                            </tr>
+                            <tr style="border-bottom: 1px solid #eee;">
+                                <td style="font-weight: bold; color: #666; padding: 8px 0;">Potência:</td>
+                                <td style="color: #333; padding: 8px 0;">${loc.potency || 'N/D'}</td>
+                            </tr>
+                            <tr>
+                                <td style="font-weight: bold; color: #666; padding: 8px 0;">Status:</td>
+                                <td style="color: #333; padding: 8px 0;">${availability}</td>
+                            </tr>
+                        </table>
+                        <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee;">
+                            <button class="select-charging-point-btn" data-lat="${loc.lat}" data-lng="${loc.lng}" data-name="${loc.name}" style="width: 100%; padding: 8px; background: #667eea; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600; margin-bottom: 8px;">Selecionar como Partida</button>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="feedback-btn working-btn" data-point-id="${loc.index}" data-point-name="${loc.name}" style="flex: 1; padding: 8px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">✓ Funcionando</button>
+                                <button class="feedback-btn problem-btn" data-point-id="${loc.index}" data-point-name="${loc.name}" style="flex: 1; padding: 8px; background: #dc3545; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">⚠ Problema</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Create custom HTML icon
+                const iconHtml = `
+                    <div style="background: ${iconColor}; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 16px; border: 3px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.3);">
+                        ⚡
+                    </div>
+                `;
+                
+                const marker = L.marker([loc.lat, loc.lng], {
+                    icon: L.divIcon({
+                        html: iconHtml,
+                        iconSize: [32, 32],
+                        iconAnchor: [16, 16],
+                        popupAnchor: [0, -16],
+                        className: 'charging-point-marker'
+                    })
+                }).bindPopup(popupContent);
+                
+                markersLayer.addLayer(marker);
+            });
+            
+            console.log('[MAP] Added ' + allLocationsData.length + ' charging point markers');
+        }
+        
+        function selectChargingPoint(lat, lng, name) {
+            console.log('[MAP] Selected charging point:', name);
+            handleMapClick(lat, lng);
+            // Close popup
+            map.closePopup();
+        }
+        
+        // Event listener para o botão "Selecionar como Partida"
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('select-charging-point-btn')) {
+                const lat = parseFloat(e.target.dataset.lat);
+                const lng = parseFloat(e.target.dataset.lng);
+                const name = e.target.dataset.name;
+                console.log('[MAP] Button clicked - Selected charging point:', name);
+                handleMapClick(lat, lng);
+                map.closePopup();
+            }
+        });
+        
+        function handleMapClick(lat, lng) {
+            console.log('[MAP] Handling click at:', lat, lng);
+            
+            currentStartLat = lat;
+            currentStartLng = lng;
+            
+            // Find nearest charging point
+            let nearestPoint = null;
+            let minDistance = Infinity;
+            
+            allLocationsData.forEach(function(loc) {
+                const distance = Math.sqrt(
+                    Math.pow(loc.lat - lat, 2) + Math.pow(loc.lng - lng, 2)
+                );
+                if (distance < minDistance) {
+                    minDistance = distance;
+                    nearestPoint = loc;
+                }
+            });
+            
+            // If clicked near a charging point (within ~0.01 degrees), use that
+            if (minDistance < 0.01 && nearestPoint) {
+                currentStartLat = nearestPoint.lat;
+                currentStartLng = nearestPoint.lng;
+                currentStartName = nearestPoint.name;
+                console.log('[MAP] Clicked near charging point:', currentStartName);
+            } else {
+                currentStartName = `Ponto Customizado (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+                console.log('[MAP] Clicked on custom location:', currentStartName);
+            }
+            
+            // Update display
+            document.getElementById('start-location-display').value = currentStartName;
+            
+            // Remove old marker if exists
+            if (startMarker) {
+                map.removeLayer(startMarker);
+            }
+            
+            // Add blue marker for start location
+            startMarker = L.marker([currentStartLat, currentStartLng], {
+                icon: L.icon({
+                    iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                    shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                    iconSize: [25, 41],
+                    iconAnchor: [12, 41],
+                    popupAnchor: [1, -34],
+                    shadowSize: [41, 41]
+                })
+            }).bindPopup(`Partida: ${currentStartName}`).addTo(map);
+            
+            // Center map on selected location
+            map.setView([currentStartLat, currentStartLng], 15);
+            console.log('[MAP] Marker added and map centered');
+            
+            // Enable calculate route button if destination is selected
+            if (currentDestinationIndex) {
+                document.getElementById('calculate-route').disabled = false;
+            }
+        }
+        
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+            
+            document.querySelector('.back-link').textContent = t.backLink;
+            document.querySelector('.header h1').textContent = t.title;
+            document.querySelector('.logout-btn').textContent = t.logout;
+            document.querySelector('.controls h2').textContent = t.heading;
+            document.querySelector('label[for="start-location-display"]').textContent = t.startLabel;
+            document.querySelector('label[for="destination-select"]').textContent = t.destinationLabel;
+            document.getElementById('destination-select').options[0].text = t.selectDestination;
+            
+            const toggleBtn = document.getElementById('toggle-destinations');
+            toggleBtn.textContent = destinationsVisible ? t.hideDestinations : t.showDestinations;
+            
+            document.getElementById('calculate-route').textContent = t.calculateRoute;
+            document.querySelector('#loading p').textContent = t.calculating;
+            document.querySelector('#route-info h3').textContent = t.routeCalculated;
+        }
+        
+        function toggleDestinations() {
+            destinationsVisible = !destinationsVisible;
+            const toggleBtn = document.getElementById('toggle-destinations');
+            const t = translations[currentLanguage];
+            
+            toggleBtn.textContent = destinationsVisible ? t.hideDestinations : t.showDestinations;
+            toggleBtn.classList.toggle('hidden', !destinationsVisible);
+            
+            if (destinationsVisible) {
+                markersLayer.eachLayer(function(layer) {
+                    layer.setOpacity(1);
+                });
+            } else {
+                markersLayer.eachLayer(function(layer) {
+                    layer.setOpacity(0.3);
+                });
+            }
+        }
+        
+        function updateDestination() {
+            currentDestinationIndex = document.getElementById('destination-select').value;
+            
+            // Enable calculate route button only if both start and destination are selected
+            const startSelected = currentStartLat !== null && currentStartLng !== null;
+            document.getElementById('calculate-route').disabled = !(startSelected && currentDestinationIndex);
+        }
+        
+        function calculateRoute() {
+            if (!currentStartLat || !currentStartLng || !currentDestinationIndex) return;
+            
+            const loading = document.getElementById('loading');
+            const routeInfo = document.getElementById('route-info');
+            
+            loading.classList.add('show');
+            routeInfo.classList.remove('show');
+            
+            // Find destination name
+            const destination = allLocationsData.find(function(loc) {
+                return loc.index == currentDestinationIndex;
+            });
+            const destName = destination ? destination.name : 'Destino';
+            
+            fetch('/app/calculate-route', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    start_lat: currentStartLat,
+                    start_lng: currentStartLng,
+                    start_name: currentStartName,
+                    destination_index: parseInt(currentDestinationIndex),
+                    destination_name: destName
+                })
+            })
+            .then(function(response) {
+                return response.json();
+            })
+            .then(function(data) {
+                loading.classList.remove('show');
+                
+                if (data.success) {
+                    // Clear previous route
+                    routeLayer.clearLayers();
+                    
+                    // Parse route GeoJSON and add to map
+                    if (data.route_geojson) {
+                        const geojson = JSON.parse(data.route_geojson);
+                        L.geoJSON(geojson, {
+                            style: {
+                                color: 'blue',
+                                weight: 5,
+                                opacity: 0.8
+                            }
+                        }).addTo(routeLayer);
+                    }
+                    
+                    const t = translations[currentLanguage];
+                    document.getElementById('start-name').textContent = data.start_name || currentStartName;
+                    document.getElementById('dest-name').textContent = data.destination_name || destName;
+                    routeInfo.classList.add('show');
+                    
+                    // Enable share button and restore color
+                    const shareBtn = document.getElementById('share-route');
+                    shareBtn.disabled = false;
+                    shareBtn.style.background = '#17a2b8';
+                    shareBtn.style.color = 'white';
+                } else {
+                    alert('Erro: ' + data.error);
+                }
+            })
+            .catch(function(error) {
+                loading.classList.remove('show');
+                alert('Erro ao calcular rota: ' + error.message);
+            });
+        }
+        
+        // Função para gerar URL compartilhável
+        function generateShareUrl() {
+            if (!currentStartLat || !currentStartLng || !currentDestinationIndex) {
+                alert('Selecione origem e destino para compartilhar a rota');
+                return;
+            }
+            
+            console.log('[SHARE] Generating share URL...');
+            console.log('[SHARE] Start:', currentStartLat, currentStartLng, currentStartName);
+            console.log('[SHARE] Destination:', currentDestinationIndex);
+            
+            fetch('/app/share-route', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    origin_lat: currentStartLat,
+                    origin_lng: currentStartLng,
+                    origin_name: currentStartName,
+                    destination_index: parseInt(currentDestinationIndex)
+                })
+            })
+            .then(function(response) {
+                console.log('[SHARE] Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error('Erro HTTP: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('[SHARE] Response data:', data);
+                if (data.success) {
+                    showShareDialog(data.share_url);
+                } else {
+                    alert('Erro ao gerar URL: ' + data.error);
+                }
+            })
+            .catch(function(error) {
+                console.error('[SHARE] Error:', error);
+                alert('Erro ao gerar URL: ' + error.message);
+            });
+        }
+        
+        // Mostrar diálogo de compartilhamento
+        function showShareDialog(url) {
+            // Create backdrop overlay
+            const backdrop = document.createElement('div');
+            backdrop.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 9999;
+            `;
+            
+            const dialog = document.createElement('div');
+            dialog.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                background: white;
+                padding: 2rem;
+                border-radius: 10px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+                z-index: 10000;
+                max-width: 500px;
+                width: 90%;
+            `;
+            
+            dialog.innerHTML = `
+                <h3 style="margin-top: 0; color: #333;">Compartilhar Rota</h3>
+                <p style="color: #666; margin-bottom: 1rem;">Copie o link abaixo para compartilhar esta rota:</p>
+                <div style="background: #f5f5f5; padding: 1rem; border-radius: 5px; margin-bottom: 1rem; word-break: break-all;">
+                    <code style="color: #333; font-size: 0.9rem;">${url}</code>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="copyToClipboard('${url}')" style="flex: 1; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                        Copiar Link
+                    </button>
+                    <button style="flex: 1; padding: 0.75rem; background: #ccc; color: #333; border: none; border-radius: 5px; cursor: pointer; font-weight: 600;">
+                        Fechar
+                    </button>
+                </div>
+            `;
+            
+            // Add close button functionality
+            const closeBtn = dialog.querySelector('button:last-child');
+            closeBtn.addEventListener('click', function() {
+                backdrop.remove();
+                dialog.remove();
+            });
+            
+            // Close on backdrop click
+            backdrop.addEventListener('click', function() {
+                backdrop.remove();
+                dialog.remove();
+            });
+            
+            document.body.appendChild(backdrop);
+            document.body.appendChild(dialog);
+        }
+        
+        // Copiar para clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                alert('Link copiado para a área de transferência!');
+            }).catch(function(err) {
+                alert('Erro ao copiar: ' + err);
+            });
+        }
+        
+        // Variáveis para modal de problema
+        let currentProblemPointId = null;
+        let currentProblemPointName = null;
+        
+        // Event listener para botões de feedback
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('working-btn')) {
+                const pointId = e.target.dataset.pointId;
+                const pointName = e.target.dataset.pointName;
+                submitFeedback(pointId, pointName, 'working', null);
+                map.closePopup();
+            } else if (e.target.classList.contains('problem-btn')) {
+                const pointId = e.target.dataset.pointId;
+                const pointName = e.target.dataset.pointName;
+                openProblemModal(pointId, pointName);
+                map.closePopup();
+            }
+        });
+        
+        function submitFeedback(pointId, pointName, feedbackType, problemType) {
+            console.log('[FEEDBACK] Submitting:', feedbackType, problemType);
+            
+            fetch('/app/submit-feedback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    point_id: parseInt(pointId),
+                    point_name: pointName,
+                    feedback_type: feedbackType,
+                    problem_type: problemType
+                })
+            })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('Erro HTTP: ' + response.status);
+                }
+                return response.json();
+            })
+            .then(function(data) {
+                console.log('[FEEDBACK] Response:', data);
+                if (data.success) {
+                    showSuccessMessage(feedbackType === 'working' 
+                        ? `Obrigado! Você indicou que ${pointName} está funcionando.`
+                        : `Obrigado! Problema reportado para ${pointName}.`
+                    );
+                } else {
+                    alert('Erro ao registrar feedback: ' + data.error);
+                }
+            })
+            .catch(function(error) {
+                console.error('[FEEDBACK] Error:', error);
+                alert('Erro ao registrar feedback: ' + error.message);
+            });
+        }
+        
+        function showSuccessMessage(message) {
+            // Show flash message at top
+            const flashMessages = document.querySelector('.flash-messages');
+            const successDiv = document.createElement('div');
+            successDiv.className = 'flash success';
+            successDiv.textContent = message;
+            
+            if (flashMessages) {
+                flashMessages.innerHTML = '';
+                flashMessages.appendChild(successDiv);
+            }
+            
+            // Also show toast notification
+            showToastNotification(message);
+            
+            setTimeout(() => {
+                successDiv.remove();
+            }, 5000);
+        }
+        
+        function showToastNotification(message) {
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 2rem;
+                right: 2rem;
+                background: #28a745;
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 5px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+                z-index: 10001;
+                font-weight: 600;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+            `;
+            
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+        
+        function openProblemModal(pointId, pointName) {
+            currentProblemPointId = pointId;
+            currentProblemPointName = pointName;
+            
+            document.getElementById('problem-point-name').textContent = pointName;
+            document.getElementById('problem-modal').style.display = 'flex';
+            
+            const radios = document.querySelectorAll('input[name="problem-type"]');
+            radios.forEach(radio => radio.checked = false);
+        }
+        
+        function closeProblemModal() {
+            document.getElementById('problem-modal').style.display = 'none';
+            currentProblemPointId = null;
+            currentProblemPointName = null;
+        }
+        
+        function submitProblemReport() {
+            const selectedProblem = document.querySelector('input[name="problem-type"]:checked');
+            
+            if (!selectedProblem) {
+                alert('Por favor, selecione um tipo de problema.');
+                return;
+            }
+            
+            const problemType = selectedProblem.value;
+            
+            console.log('[PROBLEM] Submitting:', currentProblemPointId, problemType);
+            
+            submitFeedback(currentProblemPointId, currentProblemPointName, 'problem', problemType);
+            closeProblemModal();
+        }
+        
+        window.onclick = function(event) {
+            const modal = document.getElementById('problem-modal');
+            if (event.target === modal) {
+                closeProblemModal();
+            }
+        }
+        
+        // Initialize map when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('[APP] Page loaded, initializing map...');
+            initializeMap();
+        });
+    </script>
+    <!-- Service Worker: ngrok browser warning bypass -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw-ngrok.js').catch(function() {});
+        }
+    </script>
+</body>
+</html>

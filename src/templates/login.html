@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Charge - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .language-selector select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            background: white;
+        }
+        
+        .login-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e1e1e1;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .password-group {
+            position: relative;
+        }
+        
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 38px;
+            cursor: pointer;
+            color: #667eea;
+            font-size: 1.2rem;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+        }
+        
+        .toggle-password:hover {
+            color: #764ba2;
+        }
+        
+        .eye-icon {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+        }
+        
+        .eye-icon.closed {
+            display: none;
+        }
+        
+        .eye-icon.open {
+            display: block;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 0.875rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+        
+        .error-message {
+            background: #fee;
+            color: #c00;
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .success-message {
+            background: #efe;
+            color: #060;
+            padding: 0.75rem 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .success-message.show {
+            display: block;
+        }
+        
+        .footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            color: #999;
+            font-size: 0.8rem;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="language-selector">
+        <label for="language-select">🌐</label>
+        <select id="language-select" onchange="changeLanguage(this.value)">
+            <option value="pt-BR" selected>Português</option>
+            <option value="en">English</option>
+        </select>
+    </div>
+    
+    <div class="login-container">
+        <div class="login-header">
+            <h1 id="title">⚡ Easy Charge</h1>
+            <p id="subtitle">Por favor, faça login para continuar</p>
+        </div>
+        
+        <div id="error-message" class="error-message"></div>
+        <div id="success-message" class="success-message"></div>
+        
+        <form id="login-form" method="POST" action="/login">
+            <div class="form-group">
+                <label for="username" id="username-label">Usuário</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            
+            <div class="form-group password-group">
+                <label for="password" id="password-label">Senha</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+                <span class="toggle-password" onclick="togglePasswordVisibility('password')">
+                    <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </span>
+            </div>
+            
+            <button type="submit" class="submit-btn" id="submit-btn">Entrar</button>
+        </form>
+        <div class="footer">
+            <p><span id="no-account">Não tem uma conta?</span> <a href="/register" id="create-link">Crie uma aqui</a></p>
+        </div>
+    </div>
+    
+    <script>
+        const translations = {
+            'pt-BR': {
+                title: '⚡ Easy Charge',
+                subtitle: 'Por favor, faça login para continuar',
+                usernameLabel: 'Usuário',
+                passwordLabel: 'Senha',
+                submitBtn: 'Entrar',
+                noAccount: 'Não tem uma conta?',
+                createLink: 'Crie uma aqui',
+                bothRequired: 'Por favor, insira usuário e senha'
+            },
+            'en': {
+                title: '⚡ Easy Charge',
+                subtitle: 'Please sign in to continue',
+                usernameLabel: 'Username',
+                passwordLabel: 'Password',
+                submitBtn: 'Sign In',
+                noAccount: "Don't have an account?",
+                createLink: 'Create one here',
+                bothRequired: 'Please enter both username and password'
+            }
+        };
+        
+        let currentLanguage = 'pt-BR';
+        
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            const t = translations[lang];
+            
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('subtitle').textContent = t.subtitle;
+            document.getElementById('username-label').textContent = t.usernameLabel;
+            document.getElementById('password-label').textContent = t.passwordLabel;
+            document.getElementById('submit-btn').textContent = t.submitBtn;
+            document.getElementById('no-account').textContent = t.noAccount;
+            document.getElementById('create-link').textContent = t.createLink;
+        }
+        
+        function togglePasswordVisibility(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = event.target.closest('.toggle-password');
+            const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
+            field.setAttribute('type', type);
+            
+            // Toggle SVG icons
+            const svgIcon = icon.querySelector('.eye-icon');
+            if (type === 'password') {
+                // Show closed eye icon
+                svgIcon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+            } else {
+                // Show open eye icon
+                svgIcon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+            }
+        }
+        
+        const form = document.getElementById('login-form');
+        const errorMessage = document.getElementById('error-message');
+        const successMessage = document.getElementById('success-message');
+        const passwordInput = document.getElementById('password');
+        
+        {% if error %}
+        errorMessage.textContent = '{{ error }}';
+        errorMessage.classList.add('show');
+        {% endif %}
+        
+        {% if success %}
+        successMessage.textContent = '{{ success }}';
+        successMessage.classList.add('show');
+        {% endif %}
+        
+        {% if clear_password %}
+        // Clear password field on failed login attempt
+        passwordInput.value = '';
+        passwordInput.focus();
+        {% endif %}
+        
+        form.addEventListener('submit', function(e) {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const t = translations[currentLanguage];
+            
+            if (!username || !password) {
+                e.preventDefault();
+                errorMessage.textContent = t.bothRequired;
+                errorMessage.classList.add('show');
+                successMessage.classList.remove('show');
+            } else {
+                // Clear any previous error messages
+                errorMessage.classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

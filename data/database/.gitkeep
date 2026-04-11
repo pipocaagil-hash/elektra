@@ -1,0 +1,2 @@
+# This folder stores SQLite database files
+# .gitkeep ensures the folder is tracked by git even when empty

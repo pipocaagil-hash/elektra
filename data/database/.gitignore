@@ -1,0 +1,9 @@
+# SQLite database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Database backups
+*.db-backup
+*.db-wal
+*.db-shm

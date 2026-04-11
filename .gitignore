@@ -1,0 +1,34 @@
+# python files
+*__pycache__*/
+*.pyc
+
+# Ignore all files starting with mock
+mock*
+
+# secrets
+data/credentials/
+credentials/*
+ngrok_autotoken
+api_tokens
+
+# Exceptions: allow mock credential files (must come after directory ignore rules)
+!data/credentials/mock_api_tokens.py
+!data/credentials/mock_ngrok_autotoken.py
+
+# old files
+OLD/
+Outdated/
+archive/
+
+# virtual environment
+*venv/
+*_venv/
+*.venv/
+*venv*/
+
+# SSL certificates (auto-generated)
+data/certificates/*.pem
+*.pem
+
+# git files
+.git/
