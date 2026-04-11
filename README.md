@@ -6,14 +6,16 @@ This project provides a web application for:
 - Displaying charging points with real-time availability status
 - Browser-based authentication with secure login functionality
 - Remote access via ngrok tunnel (no firewall configuration needed)
-- **User feedback system** (v2.0) - Report charging point status and problems
+- **User feedback system** - Report charging point status and problems
 
 ## Versions
 
 - **v1.0** (Port 5000): Original features - route mapping, point selection, addresses, shareable URLs
+  - **Note**: v1.0 is deprecated and kept only for reference/testing. Do not use in production.
 - **v2.0** (Port 5001): v1.0 + User Feedback System with SQLite database
+  - **Note**: v2.0 is the official and actively maintained version.
 
-See `RUN_VERSIONS.md` for detailed version comparison and running instructions.
+**Use v2.0 for all production purposes.** The v1.0 code is preserved only for historical comparison and testing.
 
 ## Requirements
 
@@ -92,15 +94,7 @@ openroutesource_apikey = "YOUR_API_KEY_HERE"
 
 ## Quick Start
 
-### v1.0 (Original Features)
-
-```bash
-python scripts/run_v1_port_5000.py
-```
-
-Access: http://localhost:5000
-
-### v2.0 (With User Feedback System)
+### v2.0 (Official Version)
 
 ```bash
 python scripts/run_v2_port_5001.py
@@ -108,9 +102,19 @@ python scripts/run_v2_port_5001.py
 
 Access: http://localhost:5001
 
-**Default Credentials (both versions):**
+**Default Credentials:**
 - Username: `admin`, Password: `password123`
 - Username: `user`, Password: `password123`
+
+### v1.0 (Deprecated - For Reference Only)
+
+```bash
+python scripts/run_v1_port_5000.py
+```
+
+Access: http://localhost:5000
+
+**Note**: v1.0 is deprecated and kept only for reference/testing. Use v2.0 for all production purposes.
 
 ### Run Both Simultaneously
 
@@ -130,20 +134,20 @@ Each version will have its own ngrok URL for remote access.
 
 ### User Feedback System
 
-**"Está Funcionando" Button (Green)**
+**"Is Working" Button (Green)**
 - Indicates that a charging point is working
 - Stores: User, Point ID, Timestamp
 - Updates working_count counter
 
-**"Reportar Problema" Button (Red)**
+**"Report Problem" Button (Red)**
 - Reports problems with charging points
 - Modal with 6 problem types (single selection required):
-  - Carregador não está funcionando
-  - Conector incompatível ou danificado
-  - Não está fornecendo energia
-  - Ponto inacessível (bloqueado/fechado)
-  - Vaga ocupada por veículo não elétrico
-  - Equipamento danificado fisicamente
+  - Charger not working
+  - Incompatible or damaged connector
+  - Not providing power
+  - Point inaccessible (blocked/closed)
+  - Parking spot occupied by non-electric vehicle
+  - Equipment physically damaged
 - Stores: User, Point ID, Problem Type, Timestamp
 - Updates problem_count counter
 
@@ -178,10 +182,10 @@ latitude,longitude,location_name,location_type,connector_type,potency,availabili
 
 - **Click to Select**: Click anywhere on the map to set your starting point
 - **Charging Point Markers**: Color-coded by availability status
-  - Green: Available (Livre)
-  - Red: Occupied (Ocupado)
-  - Orange: Under maintenance (Em manutenção)
-  - Gray: Disabled (Desativado)
+  - Green: Available
+  - Red: Occupied
+  - Orange: Under maintenance
+  - Gray: Disabled
 - **Popup Information**: Click markers to see detailed charging point info
 - **Route Calculation**: Select destination and calculate optimal route
 - **Shareable URLs**: Generate and share routes with others
@@ -233,7 +237,7 @@ This verifies:
 
 ## Recent Improvements
 
-- **v2.0 Release**: User feedback system with SQLite database
+- **v2.0 Release (Current)**: User feedback system with SQLite database
 - Implemented pure Leaflet map (replaced Folium)
 - Direct map click event handling
 - Color-coded charging point markers
@@ -243,7 +247,6 @@ This verifies:
 - Remote access via ngrok tunnel (no firewall needed)
 - Shareable route URLs
 - Error handling and validation
-- Dual-version setup for testing and comparison
 - **Bug Fixes & Enhancements**:
   - Fixed share route modal close button (proper backdrop overlay)
   - Added success confirmation toast notifications for feedback submissions
@@ -254,4 +257,3 @@ This verifies:
 ## License
 
 This project is for educational and personal use.
-
