@@ -136,3 +136,58 @@ This document outlines optional future features for the Android app, ranked by c
 - The local-external sync feature should be carefully planned to avoid data corruption
 - Consider implementing a feature flag system to enable/disable features during development
 - User feedback should guide which features to prioritize in each phase
+
+---
+
+## Bug Fix: Ngrok Link Not Working
+
+**Status:** Planned Fix
+
+**Description:** The ngrok tunnel created by the launcher scripts may not be accessible from external networks due to port binding issues.
+
+**Root Cause:** The Flask server may be binding to `127.0.0.1` (localhost) instead of `0.0.0.0`, which prevents ngrok from forwarding traffic properly.
+
+**Current Scripts:**
+- `scripts/run_v1_port_5000.py`
+- `scripts/run_v2_port_5001.py`
+- `run_with_ngrok.py`
+
+**Fix Plan:**
+
+1. **Update Flask Server Binding:**
+   - Change `app.run(host='127.0.0.1', port=5000)` to `app.run(host='0.0.0.0', port=5000)`
+   - This allows ngrok to properly forward external traffic
+
+2. **Verify ngrok Configuration:**
+   - Ensure ngrok is started after the Flask server is running
+   - Add a small delay or health check before starting ngrok
+
+3. **Add ngrok Health Check:**
+   - Verify ngrok tunnel is created successfully
+   - Log the public URL for easy access
+
+**Implementation Steps:**
+
+1. Update `src/core/web_server.py` to bind to `0.0.0.0`:
+   ```python
+   # Change from:
+   app.run(host='127.0.0.1', port=port, debug=False)
+   # To:
+   app.run(host='0.0.0.0', port=port, debug=False)
+   ```
+
+2. Update launcher scripts to ensure proper startup order:
+   ```python
+   # Start Flask server in background
+   # Wait for server to be ready
+   # Start ngrok tunnel
+   ```
+
+3. Add error handling for ngrok startup failures
+
+**Effort:** ~0.5-1 day
+- Code changes: 0.25 day
+- Testing: 0.25 day
+- Documentation: 0.25 day
+
+**Priority:** High - This is a blocking issue for remote access testing
