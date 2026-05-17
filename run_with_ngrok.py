@@ -53,6 +53,30 @@ def main():
         # Set ngrok authtoken
         ngrok.set_auth_token(ngrok_autotoken)
         
+        # Start Flask app in background thread
+        import threading
+        flask_thread = threading.Thread(
+            target=lambda: app.run(
+                debug=False,
+                host='0.0.0.0',
+                port=5001,
+                use_reloader=False
+            ),
+            daemon=True
+        )
+        flask_thread.start()
+        
+        # Wait for Flask to be ready
+        import time
+        import requests
+        max_wait = 10
+        for i in range(max_wait):
+            try:
+                requests.get('http://localhost:5001', timeout=1)
+                break
+            except:
+                time.sleep(0.5)
+        
         # Create ngrok tunnel
         public_url = ngrok.connect(5001, "http")
         
@@ -68,13 +92,8 @@ def main():
         print("\nWARNING: This URL is temporary and changes each time you run this script.")
         print("   Press Ctrl+C to stop the server and close the tunnel.\n")
         
-        # Run Flask app (v2 - port 5001)
-        app.run(
-            debug=True,
-            host='0.0.0.0',
-            port=5001,
-            use_reloader=False
-        )
+        # Keep main thread alive
+        flask_thread.join()
         
     except Exception as e:
         print(f"ERROR: {e}")
