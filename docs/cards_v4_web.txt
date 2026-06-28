@@ -1,0 +1,277 @@
+# EPIC: App Web — Recarga EV (Desktop)
+
+---
+
+## SPRINT 0 — Infraestrutura base
+
+### CARD 1 — Configuração de ambientes
+
+**Subtasks**
+
+* Criar arquivo de configuração separado para ambiente de teste (dev/ngrok)
+* Criar arquivo de configuração para ambiente de produção
+* Definir variáveis de ambiente (URL base, modo debug, chave secreta)
+* Padronizar uso de ngrok para acesso externo em dev
+* Garantir que app não depende de produção para rodar localmente
+
+**Critérios de aceite**
+
+* App conecta corretamente em ambiente de teste
+* App conecta corretamente em ambiente de produção
+* Troca de ambiente sem alteração de código
+* Credenciais de produção não expostas no repositório
+
+---
+
+### CARD 2 — Migração do banco de dados
+
+**Subtasks**
+
+* Atualizar tabela de pontos com novos campos
+* Criar tabela de check-ins
+* Criar tabela de reportes de inconsistência
+* Criar tabela de preferências do usuário
+
+**Critérios de aceite**
+
+* Banco atualiza sem perda de dados existentes
+* Migração funciona em ambiente de teste e de produção
+* Todos os novos campos disponíveis após execução
+
+---
+
+### CARD 3 — Infraestrutura de segurança e API
+
+**Subtasks**
+
+* Organizar rotas novas em módulo separado
+* Implementar proteção contra CSRF
+* Implementar limite de requisições por usuário
+* Configurar cookies de sessão com segurança
+* HTTPS ativado automaticamente quando certificados estiverem presentes (produção)
+
+**Critérios de aceite**
+
+* Requisições sem token CSRF são rejeitadas
+* Limite de requisições funcional
+* Sessão protegida em ambos os ambientes
+* HTTP aceito em dev, HTTPS em produção quando configurado
+
+---
+
+## SPRINT 1 — Fundação: filtro, confiabilidade e distância
+
+### CARD 4 — US-003: Filtrar por tipo de conector
+
+**Subtasks**
+
+* Criar lógica de filtro no backend
+* Criar painel de filtros na interface (checkboxes)
+* Botão "Limpar Filtros"
+* Manter filtro ativo ao navegar
+
+**Critérios de aceite**
+
+* Mapa exibe apenas pontos com conector selecionado
+* Badge mostra quantidade de filtros ativos
+* Filtro persiste na sessão
+* Funciona em ambiente de teste e produção
+
+---
+
+### CARD 5 — US-002: Indicador de confiabilidade do ponto
+
+**Subtasks**
+
+* Criar regra de cálculo do score de confiabilidade
+* Atualizar score ao receber nova avaliação
+* Exibir indicador colorido nos marcadores do mapa
+
+**Critérios de aceite**
+
+* Verde > 70%, Amarelo 40–70%, Vermelho < 40%
+* "Dados insuficientes" para menos de 5 avaliações
+* Marcador atualiza após novo feedback sem recarregar
+
+---
+
+### CARD 6 — US-006: Visualizar distância até o ponto
+
+**Subtasks**
+
+* Solicitar permissão de localização ao usuário
+* Calcular distância de cada ponto via GPS do browser
+* Exibir distância nos marcadores e no painel de detalhe
+* Atualizar distância ao mover > 50m
+
+**Critérios de aceite**
+
+* Distância exibida corretamente
+* Atualiza sem recarregar a página
+* Exibe "Distância indisponível" se permissão negada
+
+---
+
+### CHECKPOINT — Sprint 1
+
+* Filtro, confiabilidade e distância funcionais em ambiente de teste
+* Validação em ambiente de produção antes de avançar
+
+---
+
+## SPRINT 2 — Experiência principal: detalhe e feedback
+
+### CARD 7 — US-004/US-001: Detalhe do ponto e avaliações recentes
+
+**Subtasks**
+
+* Criar painel lateral deslizante de detalhe
+* Exibir todas as informações do ponto (nome, endereço, conector, potência, etc.)
+* Exibir histórico das últimas 20 avaliações
+* Botão "Navegar" (abre Google Maps / Waze / OSM em nova aba)
+* Botão "Compartilhar" (copia link do ponto)
+
+**Critérios de aceite**
+
+* Painel abre ao clicar no marcador
+* Todas as informações disponíveis exibidas
+* Navegação externa funcional
+* Link compartilhável copiado corretamente
+
+---
+
+### CARD 8 — US-001: Enviar avaliação do ponto
+
+**Subtasks**
+
+* Criar formulário de avaliação no painel de detalhe
+* Suporte a "Funcionando" e "Problema" (com tipo de problema obrigatório)
+* Campo de comentário opcional (até 500 caracteres)
+* Atualizar contadores e indicador de confiabilidade após envio
+
+**Critérios de aceite**
+
+* "Problema" exige seleção do tipo
+* Confirmação exibida após envio
+* Indicador atualiza sem recarregar página
+* Redireciona para login se não autenticado
+
+---
+
+### CARD 9 — Métricas de uso do ponto
+
+**Subtasks**
+
+* Calcular frequência de uso (nunca / raramente / ocasionalmente / frequentemente)
+* Calcular tendência de uso (crescendo / estável / caindo)
+* Exibir no painel de detalhe com ícone e cor
+
+**Critérios de aceite**
+
+* Frequência e tendência exibidas corretamente
+* Visual claro com código de cores
+
+---
+
+### CHECKPOINT — Sprint 2
+
+* Detalhe, avaliações e métricas funcionais em ambiente de teste
+* Validação em ambiente de produção antes de avançar
+
+---
+
+## SPRINT 3 — Colaboração: check-in, reportes e configurações
+
+### CARD 10 — US-009: Registrar check-in
+
+**Subtasks**
+
+* Botão "Check-in" no painel de detalhe
+* Campo de notas opcional (até 200 caracteres)
+* Botão "Check-out" após check-in registrado
+* Página de histórico de check-ins do usuário
+
+**Critérios de aceite**
+
+* Check-in salvo com data, usuário e ponto corretos
+* Check-out registra duração
+* Histórico acessível e paginado
+* Redireciona para login se não autenticado
+
+---
+
+### CARD 11 — US-007: Visualizar última utilização
+
+**Subtasks**
+
+* Exibir data/hora do último check-in no ponto
+* Exibir frequência e tendência de uso
+* Exibir "Nunca utilizado" quando sem check-ins
+
+**Critérios de aceite**
+
+* Data em formato relativo ("há 2 horas")
+* "Nunca utilizado" para pontos sem check-in
+
+---
+
+### CARD 12 — US-008: Reportar inconsistência no ponto
+
+**Subtasks**
+
+* Botão "Reportar Problema" no painel de detalhe
+* Formulário com tipo de inconsistência e descrição (até 500 caracteres)
+* Página "Meus Reportes" com status de cada reporte
+* Notificação ao administrador ao receber novo reporte
+
+**Critérios de aceite**
+
+* Reporte salvo com status "pendente"
+* Histórico de reportes com status visível
+* Confirmação exibida após envio
+* Redireciona para login se não autenticado
+
+---
+
+### CARD 13 — Preferências do usuário
+
+**Subtasks**
+
+* Página de configurações no menu principal
+* Seleção de unidade de distância (km / milhas)
+* Seleção de idioma (Português / Inglês)
+* Seleção de app de navegação preferido (Google Maps / Waze / OpenStreetMap)
+
+**Critérios de aceite**
+
+* Preferências salvas por usuário
+* Mudança aplicada imediatamente sem recarregar
+* App de navegação preferido usado no botão "Navegar"
+
+---
+
+### CHECKPOINT FINAL — Sprint 3
+
+* Todas as funcionalidades dos três sprints operacionais em teste
+* Deploy validado em produção
+* App estável para uso
+
+---
+
+## Dependências principais
+
+* CARD 5 (confiabilidade) depende de CARD 4 (listagem de pontos)
+* CARD 7 (detalhe) depende de CARD 5 e CARD 6 (confiabilidade + distância)
+* CARD 11 (última utilização) depende de CARD 10 (check-in)
+* CARD 9 (métricas) depende de CARD 10 (check-in como fonte de dados)
+
+---
+
+## Resumo para o time
+
+* Sprint 0 → remove risco técnico (banco, segurança e ambientes)
+* Sprint 1 → entrega filtro, confiabilidade e distância
+* Sprint 2 → entrega detalhe completo e avaliações
+* Sprint 3 → adiciona colaboração e preferências
+
+---

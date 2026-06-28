@@ -1,0 +1,166 @@
+# EPIC: App Android (Recarga EV)
+
+---
+
+## Sprint 1 (fundação + migração mobile existente)
+
+### CARD 1 — Setup base
+
+* Projeto Android
+* Arquitetura
+* Navegação
+* Lint
+
+---
+
+### CARD 2 — Ambiente DEV
+
+* Configuração dev/prod
+* Variáveis de ambiente
+* Base URLs
+* Build flavors
+* Integração com ngrok
+
+---
+
+### CARD 3 — Core inicial
+
+* Entidades (Charger, Review, Usage)
+* Serviços base
+* Mock
+* Testes
+
+---
+
+### CARD 4 — MIGRAÇÃO: Geração de rota de recarga
+
+* Migrar lógica existente do mobile
+* Adaptar integração com APIs
+* Ajustar para nova arquitetura
+* Testes de regressão
+
+---
+
+### CARD 5 — MIGRAÇÃO: Tela de detalhes do ponto
+
+* Migrar tela existente
+* Ajustar layout e navegação
+* Integrar com novo core
+* Testes
+
+---
+
+### CARD 6 — MIGRAÇÃO: Compartilhamento de link
+
+* Migrar funcionalidade
+* Padronizar formato de link
+* Testes
+
+---
+
+## Sprint 2 (experiência principal — base)
+
+### CARD 7 — US-006: Distância até o ponto
+
+* GPS + cálculo
+* UI
+
+---
+
+### CARD 8 — US-001: Avaliações recentes
+
+* Fetch + exibição
+
+---
+
+### CARD 9 — US-004: Detalhes do ponto (refinamento)
+
+* Evoluir tela migrada
+* Integrar distância + avaliações
+
+---
+
+## Sprint 3 (inteligência + filtros)
+
+### CARD 10 — US-003: Filtro por conector
+
+* Lógica + UI
+
+---
+
+### CARD 11 — US-002: Indicador de confiabilidade
+
+* Cálculo baseado em avaliações
+
+---
+
+### CARD 12 — placeholder A
+
+* Nova feature futura
+
+---
+
+### CARD 13 — placeholder B
+
+* Nova feature futura
+
+---
+
+## Sprint 4 (colaboração + expansão)
+
+### CARD 14 — US-009: Check-in
+
+* Registro de uso
+
+---
+
+### CARD 15 — US-007: Última utilização
+
+* Baseado em check-in
+
+---
+
+### CARD 16 — US-005 + US-008: Comentários e reportes
+
+* Input usuário
+* Integração backend
+
+---
+
+### CARD 17 — placeholder C
+
+### CARD 18 — placeholder D
+
+### CARD 19 — placeholder E
+
+### CARD 20 — placeholder F
+
+### CARD 21 — placeholder G
+
+---
+
+## Dependências
+
+* Detalhes (CARD 9) depende de:
+
+  * Distância (CARD 7)
+  * Avaliações (CARD 8)
+
+* Confiabilidade (CARD 11) depende de:
+
+  * Avaliações (CARD 8)
+
+* Última utilização (CARD 15) depende de:
+
+  * Check-in (CARD 14)
+
+---
+
+## Observação estrutural
+
+* Sprint 1 reduz risco técnico (migração + base sólida)
+* Sprint 2 estabiliza experiência principal
+* Sprint 3 adiciona inteligência
+* Sprint 4 expande interação do usuário
+
+---

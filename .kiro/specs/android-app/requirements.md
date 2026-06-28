@@ -15,6 +15,14 @@ This document outlines the requirements for transforming the existing Flask web 
 - **Offline Mode**: Application functionality available without network connectivity
 - **OpenRouteService (ORS)**: External API used for route calculation
 - **SQLite**: Local database engine for storing data on the device
+- **Connector_Type**: The physical connector standard for electric vehicle charging (Type 1, Type 2, CCS, CHAdeMO, Tesla, GB/T)
+- **Reliability_Indicator**: A color-coded visual representation of a Charging Point's dependability based on community feedback score provided by the Backend API
+- **Problem_Type**: A predefined category describing a specific Charging Point issue (broken, occupied, access_issues, payment_issues, cable_issues, slow_charging, other)
+- **Check_In**: A user action recording the user's presence at a Charging Point, including timestamp, user identifier, and optional notes
+- **Inconsistency_Report**: A user-submitted report about incorrect or outdated Charging Point data
+- **Usage_Frequency**: A calculated metric provided by the Backend API indicating how often a Charging Point is used (never, rarely, occasionally, frequently)
+- **Usage_Trend**: A calculated metric provided by the Backend API showing whether Charging Point usage is increasing, stable, or decreasing
+- **Sync_Queue**: A local Room database table that queues offline actions (check-ins, enhanced feedback, reports) for later synchronization with the Backend API
 
 ## Requirements
 
@@ -281,6 +289,134 @@ This document outlines the requirements for transforming the existing Flask web 
 3. THE Android App SHALL include origin and destination information in the share content
 4. WHEN shared, THE Android App SHALL open the device's share sheet
 5. THE Android App SHALL handle cases where no sharing app is available
+
+### Requirement 21: Filtrar por Tipo de Conector
+
+**User Story:** As a user, I want to filter charging points by connector type, so that I can find stations compatible with my vehicle.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL display connector type filter options (Type 1, Type 2, CCS, CHAdeMO, Tesla, GB/T) accessible from the map screen
+2. THE Android App SHALL support multi-selection of connector types simultaneously
+3. WHEN the user selects one or more connector types, THE Android App SHALL display only charging points matching the selected connector types on the map
+4. WHILE a connector filter is active, THE Android App SHALL display a badge on the filter button showing the count of active filter selections
+5. WHEN filters are cleared, THE Android App SHALL restore all charging points to the map display
+6. THE Android App SHALL persist the active connector filter selections in local storage across app sessions
+7. WHEN the app is reopened, THE Android App SHALL restore the previously saved connector filter state
+
+---
+
+### Requirement 22: Indicador de Confiabilidade
+
+**User Story:** As a user, I want to see a reliability indicator on each charging point marker, so that I can quickly assess station dependability.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL display a color-coded reliability icon on each charging point marker on the map
+2. THE Android App SHALL use the reliability score provided by the Backend API (calculated as the ratio of working feedback to total feedback)
+3. THE Android App SHALL apply the following color coding to reliability icons:
+   - Green when reliability score is greater than 70%
+   - Yellow when reliability score is between 40% and 70%
+   - Red when reliability score is less than 40%
+   - Gray when the charging point has fewer than 5 total feedback entries (insufficient data)
+4. WHEN the user opens the charging point detail panel, THE Android App SHALL display the exact reliability percentage
+5. WHEN new feedback is submitted for a charging point, THE Android App SHALL refresh the reliability indicator by fetching updated data from the Backend API
+
+---
+
+### Requirement 23: Distância até o Ponto de Carga
+
+**User Story:** As a user, I want to see the distance from my current location to each charging point, so that I can choose the most convenient station.
+
+#### Acceptance Criteria
+
+1. WHEN location permissions are granted, THE Android App SHALL calculate the distance from the user's current GPS location to each visible charging point using the Haversine formula on-device
+2. THE Android App SHALL display the calculated distance on each charging point marker and in the detail panel
+3. WHEN the user's location changes by more than 50 meters, THE Android App SHALL recalculate and update all displayed distances
+4. THE Android App SHALL display distance in kilometers with one decimal place for distances under 10 km and in whole kilometers for distances of 10 km or more
+5. IF location permissions are denied, THEN THE Android App SHALL display "Distância indisponível" for all charging points and continue functioning without distance features
+
+---
+
+### Requirement 24: Feedback Aprimorado
+
+**User Story:** As a user, I want to submit detailed feedback about charging point problems, so that I can provide specific information to help other users.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL retain the existing "Working" and "Problem" feedback options from Requirement 4
+2. WHEN the user selects "Problem", THE Android App SHALL require selection of a Problem_Type before allowing submission, with options: broken, occupied, access_issues, payment_issues, cable_issues, slow_charging, other
+3. THE Android App SHALL provide an optional free-text comment field accepting up to 500 characters
+4. THE Android App SHALL display a character counter for the comment field
+5. THE Android App SHALL validate that a Problem_Type is selected before submitting a "Problem" feedback
+6. WHEN online, THE Android App SHALL submit the enhanced feedback (status, Problem_Type, comment) to the Backend API
+7. IF the Backend API is unavailable, THEN THE Android App SHALL store the enhanced feedback in the Sync_Queue in the local Room database for later synchronization
+
+---
+
+### Requirement 25: Painel de Detalhe Completo
+
+**User Story:** As a user, I want to see comprehensive information about a charging point in the detail panel, so that I can make a fully informed decision before navigating there.
+
+#### Acceptance Criteria
+
+1. WHEN the user taps a charging point marker, THE Android App SHALL display a detail panel with all available information including name, address, connector types, power level, availability status, reliability indicator, and distance
+2. WHERE operating hours data is available from the Backend API, THE Android App SHALL display the operating hours in the detail panel
+3. WHERE amenities data is available from the Backend API, THE Android App SHALL display amenities in the detail panel
+4. THE Android App SHALL display the 20 most recent feedback entries in the detail panel with their type, Problem_Type (if applicable), comment, and relative timestamp
+5. THE Android App SHALL display usage metrics (last check-in, Usage_Frequency, Usage_Trend) in the detail panel when available from the Backend API
+6. THE Android App SHALL provide a "Navegar" button in the detail panel that opens the charging point coordinates in the device's preferred external navigation app
+7. THE Android App SHALL provide a "Compartilhar" button in the detail panel that opens the native Android share sheet with the charging point name, address, and coordinates
+
+---
+
+### Requirement 26: Check-in no Ponto de Carga
+
+**User Story:** As a user, I want to check in when I arrive at a charging point, so that I can track my charging history and contribute usage data.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL display a "Check-in" button in the charging point detail panel
+2. WHEN the user taps "Check-in", THE Android App SHALL record the current timestamp, user identifier, and charging point identifier as a Check_In
+3. THE Android App SHALL allow the user to add optional notes up to 200 characters during check-in
+4. WHEN a check-in is active, THE Android App SHALL replace the "Check-in" button with a "Check-out" button and display the elapsed duration
+5. WHEN the user taps "Check-out", THE Android App SHALL record the check-out timestamp and calculate the total duration
+6. THE Android App SHALL display the user's check-in history in a dedicated "Meus Check-ins" screen
+7. WHEN online, THE Android App SHALL submit check-in and check-out data to the Backend API immediately
+8. IF the Backend API is unavailable, THEN THE Android App SHALL store check-in and check-out data in the Sync_Queue in the local Room database for later synchronization
+
+---
+
+### Requirement 27: Última Utilização e Métricas de Uso
+
+**User Story:** As a user, I want to see when a charging point was last used and how frequently it is used, so that I can assess whether the station is actively functioning.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL display the last check-in timestamp for each charging point in the detail panel, formatted in relative time (e.g., "há 2 horas", "há 3 dias")
+2. IF a charging point has no recorded check-ins, THEN THE Android App SHALL display "Nunca utilizado"
+3. THE Android App SHALL display the Usage_Frequency indicator from the Backend API using the following labels: "Nunca" (never), "Raramente" (rarely), "Ocasionalmente" (occasionally), "Frequentemente" (frequently)
+4. THE Android App SHALL display the Usage_Trend indicator from the Backend API using the following labels: "Crescendo" (increasing), "Estável" (stable), "Caindo" (decreasing)
+5. THE Android App SHALL use color coding and icons for Usage_Frequency and Usage_Trend indicators to improve visual clarity in the detail panel
+
+---
+
+### Requirement 28: Reportar Inconsistência de Dados
+
+**User Story:** As a user, I want to report data errors about a charging point, so that the information quality improves for all users.
+
+#### Acceptance Criteria
+
+1. THE Android App SHALL display a "Reportar Problema" button in the charging point detail panel
+2. WHEN the user taps "Reportar Problema", THE Android App SHALL display an Inconsistency_Report form with a required dropdown of inconsistency types: localização errada, conector incorreto, potência errada, informação desatualizada, não existe, endereço incorreto, outro
+3. THE Android App SHALL require a description field with minimum 1 character and maximum 500 characters
+4. THE Android App SHALL display a character counter for the description field
+5. THE Android App SHALL validate that both an inconsistency type and a description are provided before allowing submission
+6. WHEN online, THE Android App SHALL submit the Inconsistency_Report to the Backend API
+7. IF the Backend API is unavailable, THEN THE Android App SHALL store the Inconsistency_Report in the Sync_Queue in the local Room database for later synchronization
+8. THE Android App SHALL provide a "Meus Reportes" screen displaying the user's submitted Inconsistency_Reports with their current status (pending, reviewed, resolved, rejected)
+
+---
 
 ## Non-Functional Requirements
 

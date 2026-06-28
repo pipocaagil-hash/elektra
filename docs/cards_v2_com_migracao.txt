@@ -1,0 +1,280 @@
+# EPIC: App Android — Recarga EV
+
+---
+
+## SPRINT 1 — Fundação + Migração
+
+### CARD 1 — Setup base do app
+
+**Subtasks**
+
+* Criar projeto Android
+* Definir arquitetura (MVVM/Clean)
+* Configurar navegação
+* Setup de lint e CI básico
+
+**Critérios de aceite**
+
+* App executa em emulador/device
+* Build estável sem erros
+* Estrutura modular definida
+
+---
+
+### CARD 2 — Configuração de ambiente DEV
+
+**Subtasks**
+
+* Criar flavors (dev/prod)
+* Configurar variáveis de ambiente
+* Definir base URLs
+* Padronizar uso de ngrok
+
+**Critérios de aceite**
+
+* App conecta em ambiente dev
+* Não depende de produção
+* Troca de ambiente simples
+
+---
+
+### CARD 3 — Core inicial (domínio)
+
+**Subtasks**
+
+* Modelar entidades (Charger, Review, Usage)
+* Criar interfaces de serviço
+* Implementar mocks
+* Criar testes unitários
+
+**Critérios de aceite**
+
+* Core independente da UI
+* Testes passando
+* Interfaces desacopladas
+
+---
+
+### CARD 4 — Migração: geração de rota de recarga
+
+**Subtasks**
+
+* Migrar lógica existente
+* Adaptar integração com APIs
+* Ajustar para nova arquitetura
+* Criar testes de regressão
+
+**Critérios de aceite**
+
+* Rota gerada corretamente
+* Comportamento equivalente à versão anterior
+* Sem regressões críticas
+
+---
+
+### CARD 5 — Migração: tela de detalhes do ponto
+
+**Subtasks**
+
+* Migrar UI existente
+* Integrar com novo core
+* Ajustar navegação
+
+**Critérios de aceite**
+
+* Tela abre sem erro
+* Dados exibidos corretamente
+* Navegação funcional
+
+---
+
+### CARD 6 — Migração: compartilhamento de ponto
+
+**Subtasks**
+
+* Migrar lógica de compartilhamento
+* Padronizar formato de link
+* Validar comportamento externo
+
+**Critérios de aceite**
+
+* Link compartilhável funcional
+* Abre corretamente fora do app
+
+---
+
+## SPRINT 2 — Experiência principal
+
+### CARD 7 — US-006: Visualizar distância até o ponto
+
+**Subtasks**
+
+* Implementar captura de localização (GPS)
+* Criar serviço de cálculo de distância
+* Exibir na UI
+
+**Critérios de aceite**
+
+* Distância exibida corretamente
+* Atualização conforme localização muda
+
+---
+
+### CARD 8 — US-001: Visualizar avaliações recentes
+
+**Subtasks**
+
+* Consumir API de avaliações
+* Exibir lista de reviews
+* Tratar estados de erro/loading
+
+**Critérios de aceite**
+
+* Avaliações carregam corretamente
+* UI responde a loading/erro
+
+---
+
+### CARD 9 — US-004: Detalhes do ponto (refinamento)
+
+**Subtasks**
+
+* Integrar distância + avaliações
+* Ajustar layout e hierarquia de informação
+
+**Critérios de aceite**
+
+* Tela apresenta informações completas
+* Dados consistentes entre si
+
+---
+
+## SPRINT 3 — Inteligência
+
+### CARD 10 — US-003: Filtrar por tipo de conector
+
+**Subtasks**
+
+* Implementar lógica de filtro
+* Criar UI de seleção
+* Aplicar filtro em lista/mapa
+
+**Critérios de aceite**
+
+* Usuário consegue filtrar corretamente
+* Lista reflete seleção
+
+---
+
+### CARD 11 — US-002: Indicador de confiabilidade do ponto
+
+**Subtasks**
+
+* Definir regra de cálculo (score)
+* Integrar avaliações
+* Exibir indicador na UI
+
+**Critérios de aceite**
+
+* Score consistente com dados
+* Atualização conforme novas avaliações
+
+---
+
+### CARD 12 — Nova funcionalidade 1
+
+**Subtasks**
+
+* Implementar lógica principal
+* Integrar com core
+* Criar UI
+* Testes
+
+**Critérios de aceite**
+
+* Fluxo completo funcional
+* Sem impacto em funcionalidades existentes
+
+---
+
+### CARD 13 — Nova funcionalidade 2
+
+*(mesma estrutura do CARD 12)*
+
+---
+
+## SPRINT 4 — Colaboração + expansão
+
+### CARD 14 — US-009: Registrar check-in
+
+**Subtasks**
+
+* Criar ação de check-in
+* Integrar com backend
+* Persistir dados
+
+**Critérios de aceite**
+
+* Check-in salvo corretamente
+* Dados recuperáveis
+
+---
+
+### CARD 15 — US-007: Visualizar última utilização
+
+**Subtasks**
+
+* Consumir dados de check-in
+* Exibir informação na UI
+
+**Critérios de aceite**
+
+* Última utilização correta por ponto
+
+---
+
+### CARD 16 — US-005/US-008: Comentários e reportes
+
+**Subtasks**
+
+* Criar input de usuário
+* Integrar envio ao backend
+* Validar dados
+
+**Critérios de aceite**
+
+* Usuário consegue enviar comentário/report
+* Confirmação de envio exibida
+
+---
+
+### CARD 17 — Nova funcionalidade 3
+
+### CARD 18 — Nova funcionalidade 4
+
+### CARD 19 — Nova funcionalidade 5
+
+### CARD 20 — Nova funcionalidade 6
+
+### CARD 21 — Nova funcionalidade 7
+
+*(todas seguem padrão: lógica + UI + integração + testes)*
+
+---
+
+## Dependências principais
+
+* US-002 depende de US-001
+* US-004 depende de US-006
+* US-007 depende de US-009
+
+---
+
+## Resumo para o time
+
+* Sprint 1 → remove risco técnico
+* Sprint 2 → entrega uso real
+* Sprint 3 → melhora decisão
+* Sprint 4 → adiciona colaboração
+
+---

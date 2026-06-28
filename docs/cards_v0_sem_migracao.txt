@@ -1,0 +1,245 @@
+# EPIC: App Android (Recarga EV)
+
+## Estratégia
+
+* Sprint 1 → base + dados essenciais
+* Sprint 2 → experiência principal (detalhes + interação)
+* Sprint 3 → qualidade + colaboração
+
+---
+
+## Sprint 1 (fundação + dados essenciais)
+
+### CARD 1 — Setup base
+
+**Tasks**
+
+* Criar projeto mobile
+* Definir arquitetura
+* Configurar navegação
+* Setup lint
+
+**Aceitação**
+
+* App roda em device
+* Navegação básica ok
+
+**Refinamento técnico**
+
+* Estrutura modular definida
+
+---
+
+### CARD 2 — Core inicial
+
+**Tasks**
+
+* Modelar entidades (Charger, Review, Usage)
+* Criar serviços base
+* Mock de dados
+* Testes
+
+**Aceitação**
+
+* Core desacoplado da UI
+
+**Refinamento técnico**
+
+* Interfaces bem definidas
+
+---
+
+### CARD 3 — US-003: Filtrar por Tipo de Conector
+
+**Tasks**
+
+* Implementar filtro no core
+* UI de seleção
+* Aplicar no mapa/lista
+* Testes
+
+**Aceitação**
+
+* Usuário consegue filtrar conectores
+* Resultados atualizam corretamente
+
+**Refinamento técnico**
+
+* Filtro desacoplado da UI
+* Reutilizável
+
+---
+
+### CARD 4 — US-006: Visualizar Distância até o Ponto
+
+**Tasks**
+
+* Calcular distância (GPS)
+* Integrar no core
+* Exibir na UI
+* Testes
+
+**Aceitação**
+
+* Distância exibida corretamente
+* Atualiza com localização
+
+**Refinamento técnico**
+
+* Serviço de localização isolado
+
+---
+
+## Sprint 2 (experiência principal)
+
+### CARD 5 — US-001: Visualizar Avaliações Recentes
+
+**Tasks**
+
+* Buscar avaliações
+* Exibir lista resumida
+* Integrar com ponto
+* Testes
+
+**Aceitação**
+
+* Avaliações visíveis por ponto
+* Dados consistentes
+
+**Refinamento técnico**
+
+* Camada de dados isolada
+
+---
+
+### CARD 6 — US-002: Exibir Indicador de Confiabilidade
+
+**Tasks**
+
+* Calcular indicador (baseado em US-001)
+* Exibir no mapa/lista
+* Atualizar dinamicamente
+* Testes
+
+**Aceitação**
+
+* Indicador correto e visível
+* Reflete avaliações
+
+**Refinamento técnico**
+
+* Lógica desacoplada (não UI-bound)
+
+---
+
+### CARD 7 — US-004: Visualizar Detalhes do Ponto
+
+**Tasks**
+
+* Criar tela de detalhe
+* Consolidar:
+
+  * info base
+  * distância (US-006)
+  * avaliações (US-001)
+* Navegação
+* Testes
+
+**Aceitação**
+
+* Tela completa funcional
+* Dados consistentes
+
+**Refinamento técnico**
+
+* Composição de múltiplas fontes
+* Gerenciamento de estado
+
+---
+
+## Sprint 3 (qualidade + colaboração)
+
+### CARD 8 — US-009: Registrar Check-in de Uso
+
+**Tasks**
+
+* Criar ação de check-in
+* Persistir dado
+* Integrar com ponto
+* Testes
+
+**Aceitação**
+
+* Usuário registra uso com sucesso
+* Dados salvos corretamente
+
+**Refinamento técnico**
+
+* Evento desacoplado
+* Preparado para histórico
+
+---
+
+### CARD 9 — US-007: Exibir Última Utilização
+
+**Tasks**
+
+* Consumir dados de check-in (US-009)
+* Exibir no detalhe
+* Atualizar UI
+* Testes
+
+**Aceitação**
+
+* Última utilização visível
+* Atualiza corretamente
+
+**Refinamento técnico**
+
+* Dependência clara do histórico
+
+---
+
+### CARD 10 — US-005 + US-008: Comentários e Reporte
+
+**Tasks**
+
+* Adicionar comentário (US-005)
+* Reportar inconsistência (US-008)
+* UI de input
+* Integração com backend (placeholder)
+* Testes
+
+**Aceitação**
+
+* Usuário consegue comentar
+* Usuário consegue reportar problema
+* Fluxos funcionais
+
+**Refinamento técnico**
+
+* Requer autenticação (mock/real)
+* Padronização de envio de dados
+
+---
+
+## Observações de dependência (crítico)
+
+* US-002 depende de US-001 → mesma sprint
+* US-004 depende de US-006 → ordem garantida
+* US-007 depende de US-009 → Sprint 3 correta
+* US-005 depende de auth → tratado como constraint técnica
+
+---
+
+## Fluxo do usuário coberto
+
+1. Filtra (US-003)
+2. Vê distância (US-006)
+3. Abre detalhes (US-004)
+4. Avalia confiança (US-001 + US-002)
+5. Interage (US-005, US-009)
+6. Consulta histórico (US-007)
+7. Reporta problema (US-008)
+
+---

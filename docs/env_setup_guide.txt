@@ -1,0 +1,245 @@
+# Environment Setup Guide (Dev vs Production with Branches)
+
+## Objective
+
+Establish a simple and reliable environment separation strategy using:
+
+* Git branches (`dev` and `main`)
+* Environment variables (`.env`)
+* Local execution
+* Optional tunneling (e.g., ngrok)
+
+---
+
+## Core Principle
+
+Branches control **code**.
+Environment files control **runtime behavior**.
+
+Both are required.
+
+---
+
+## Project Structure
+
+```
+project/
+├── .env.dev
+├── .env.prod
+├── .env            # auto-generated (DO NOT COMMIT)
+├── scripts/
+│   └── set-env.sh
+├── src/
+├── package.json (or equivalent)
+```
+
+---
+
+## Environment Configuration
+
+### `.env.dev`
+
+```
+APP_ENV=development
+PORT=3000
+DB_NAME=app_dev
+DEBUG=true
+```
+
+### `.env.prod`
+
+```
+APP_ENV=production
+PORT=4000
+DB_NAME=app_prod
+DEBUG=false
+```
+
+---
+
+## Git Ignore חובה
+
+Ensure `.env` is not committed:
+
+```
+.env
+```
+
+---
+
+## Automatic Environment Switching (Based on Branch)
+
+### Bash Script (`scripts/set-env.sh`)
+
+```
+#!/bin/bash
+
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ "$BRANCH" = "main" ]; then
+  cp .env.prod .env
+  echo "Using PRODUCTION config"
+else
+  cp .env.dev .env
+  echo "Using DEVELOPMENT config"
+fi
+```
+
+Make executable:
+
+```
+chmod +x scripts/set-env.sh
+```
+
+---
+
+### PowerShell (Windows Alternative)
+
+```
+$branch = git rev-parse --abbrev-ref HEAD
+
+if ($branch -eq "main") {
+    Copy-Item .env.prod .env -Force
+    Write-Output "Using PRODUCTION config"
+} else {
+    Copy-Item .env.dev .env -Force
+    Write-Output "Using DEVELOPMENT config"
+}
+```
+
+---
+
+## Application Scripts
+
+Example (Node.js):
+
+```
+{
+  "scripts": {
+    "prestart": "bash scripts/set-env.sh",
+    "start": "node app.js",
+    "dev": "node app.js"
+  }
+}
+```
+
+---
+
+## Branch Strategy
+
+```
+dev   → development & testing
+main  → stable / production
+```
+
+Workflow:
+
+1. Work in `dev`
+2. Test using `.env.dev`
+3. Merge into `main`
+4. Run with `.env.prod`
+
+---
+
+## Running Locally
+
+### Development
+
+```
+git checkout dev
+npm run dev
+```
+
+App runs on:
+
+```
+http://localhost:3000
+```
+
+---
+
+### Production (Simulated)
+
+```
+git checkout main
+npm start
+```
+
+App runs on:
+
+```
+http://localhost:4000
+```
+
+---
+
+## Optional: External Access via Tunnel
+
+Run separate tunnels per environment:
+
+```
+ngrok http 3000   # dev
+ngrok http 4000   # prod
+```
+
+---
+
+## Database Separation (Critical)
+
+Use different databases:
+
+* `app_dev` → testing
+* `app_prod` → production
+
+Never mix them.
+
+---
+
+## Common Mistakes
+
+* Using same database for both environments
+* Committing `.env`
+* Assuming branches = environments
+* Testing directly on production config
+
+---
+
+## Minimal Manual Alternative
+
+If automation is not desired:
+
+```
+cp .env.dev .env   # for development
+cp .env.prod .env  # for production
+```
+
+---
+
+## Summary
+
+| Layer    | Responsibility     |
+| -------- | ------------------ |
+| Branch   | Code version       |
+| `.env`   | Runtime behavior   |
+| Database | Data isolation     |
+| Port     | Process separation |
+
+---
+
+## Expected Outcome
+
+* Safe testing environment
+* Predictable production behavior
+* No config conflicts
+* Easy onboarding for contributors
+
+---
+
+## Next Steps (Optional)
+
+* Dockerize environments
+* Add CI validation per branch
+* Automate deployment
+* Use hosted environments (Render, Railway, etc.)
+
+---

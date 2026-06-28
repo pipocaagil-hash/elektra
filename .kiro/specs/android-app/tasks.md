@@ -323,6 +323,272 @@ This implementation plan transforms the existing Flask web application into a na
 - [ ] 14. Final checkpoint - Ensure all tests pass
   - Ensure all tests pass, ask the user if questions arise.
 
+---
+
+## Sprint 1 — Connector Reliability & Distance (Req 21–23)
+
+- [ ] 15. Sprint 1 Foundation — Connector Reliability & Distance
+  - [ ] 15.1 Criar branch `feature/sprint1-connector-reliability-distance`
+    - Execute: `git checkout -b feature/sprint1-connector-reliability-distance`
+    - _Requirements: 21, 22, 23_
+
+  - [ ] 15.2 Estender `ChargingPointEntity` com campos de confiabilidade e uso
+    - Adicionar colunas: `reliabilityScore: Float?`, `reliabilityStatus: String` (default `"gray"`), `lastCheckin: Long?`, `usageFrequency: String?`, `usageTrend: String?`
+    - Criar migração Room (schema version bump)
+    - Atualizar `ChargingPointMapper` para mapear os novos campos
+    - _Requirements: 22.2, 22.3, 27.1, 27.3, 27.4_
+
+  - [ ] 15.3 Criar `SyncQueueEntity` + `SyncQueueDao` em Room
+    - Definir `SyncQueueEntity` com campos: `id`, `operationType` (FEEDBACK, CHECKIN, REPORT), `payload` (JSON), `createdAt`, `retryCount`, `status`
+    - Implementar `SyncQueueDao` com `insert`, `getPending`, `markSynced`, `delete`
+    - _Requirements: 24.7, 26.8, 28.7_
+
+  - [ ] 15.4 Implementar `ConnectorFilterViewModel` + `ConnectorFilterBottomSheet`
+    - Criar `ConnectorFilterViewModel` com `StateFlow<Set<ConnectorType>>`; persistir/restaurar estado via chave `"connector_filter"` em `user_preferences`
+    - Criar `ConnectorFilterBottomSheet` Composable com checkboxes multi-seleção para Type1, Type2, CCS, CHAdeMO, Tesla, GB/T
+    - Adicionar badge no FAB do `MapScreen` exibindo contagem de filtros ativos
+    - Combinar filtro com `Flow<List<ChargingPoint>>` do Room via `combine {}`
+    - _Requirements: 21.1, 21.2, 21.3, 21.4, 21.5, 21.6, 21.7_
+
+  - [ ] 15.5 Implementar `MarkerIconProvider` para ícones de confiabilidade
+    - Criar `MarkerIconProvider` object que mapeia `reliabilityStatus: String` → `Color` (green/yellow/red/gray)
+    - Criar `ReliabilityBadge` Composable para exibir percentual exato no painel de detalhe
+    - Atualizar renderização de marcadores no mapa para aplicar a cor de confiabilidade
+    - _Requirements: 22.1, 22.3, 22.4_
+
+  - [ ] 15.6 Implementar `DistanceCalculator`, `LocationTracker` e `DistanceFormatter`
+    - Implementar `DistanceCalculator` UseCase com fórmula de Haversine on-device
+    - Implementar `LocationTracker` usando `FusedLocationProviderClient`; emitir `Flow<Location>` apenas quando delta > 50m
+    - Implementar `DistanceFormatter` utilitário: `< 10 km` → uma casa decimal ("1,4 km"); `≥ 10 km` → inteiros ("15 km")
+    - Verificar permissão `ACCESS_FINE_LOCATION`; exibir `"Distância indisponível"` se negada
+    - _Requirements: 23.1, 23.2, 23.3, 23.4, 23.5_
+
+  - [ ]* 15.7 Teste de propriedade Property 9 — Haversine não-negativo e simétrico
+    - **Property 9: Para quaisquer coordenadas válidas, `haversine(a, b) >= 0` e `haversine(a, b) == haversine(b, a)`**
+    - **Validates: Requirements 23.1**
+
+  - [ ]* 15.8 Teste de propriedade Property 10 — classificação de confiabilidade exaustiva
+    - **Property 10: Para qualquer `reliabilityScore` e contagem de feedbacks, exatamente um dos status (green/yellow/red/gray) é atribuído**
+    - **Validates: Requirements 22.3**
+
+  - [ ]* 15.9 Teste de propriedade Property 13 — round-trip filtro de conector
+    - **Property 13: Salvar um conjunto de filtros e restaurá-lo da `user_preferences` retorna o conjunto idêntico**
+    - **Validates: Requirements 21.6, 21.7**
+
+  - [ ]* 15.10 Teste de propriedade Property 14 — filtro exclui apenas incompatíveis
+    - **Property 14: Para qualquer seleção de tipos de conector não vazia, nenhum ponto incompatível aparece nos resultados**
+    - **Validates: Requirements 21.3**
+
+  - [ ]* 15.11 Teste de propriedade Property 15 — badge reflete contagem exata
+    - **Property 15: O número exibido no badge do FAB é sempre igual ao tamanho do conjunto de filtros ativos**
+    - **Validates: Requirements 21.4**
+
+  - [ ]* 15.12 Teste de propriedade Property 16 — formatação de distância
+    - **Property 16: Para qualquer distância `d >= 0`, `DistanceFormatter` nunca lança exceção e respeita as regras de formatação (1 decimal se d < 10, inteiro se d >= 10)**
+    - **Validates: Requirements 23.4**
+
+- [ ] 16. Checkpoint Sprint 1
+  - Ensure all Sprint 1 tests pass (grupos 15.1–15.12). Ask the user if questions arise.
+
+---
+
+## Sprint 2 — Detail & Feedback (Req 24–25)
+
+- [ ] 17. Sprint 2 Detail & Feedback
+  - [ ] 17.1 Criar branch `feature/sprint2-detail-feedback`
+    - Execute: `git checkout -b feature/sprint2-detail-feedback`
+    - _Requirements: 24, 25_
+
+  - [ ] 17.2 Estender `FeedbackEntity` e `FeedbackRepository.submitEnhancedFeedback()`
+    - Adicionar colunas `problemType: String?` e `comment: String?` em `FeedbackEntity`
+    - Criar migração Room para a nova versão de schema
+    - Implementar `FeedbackRepository.submitEnhancedFeedback(pointId, type, problemType?, comment?)`; quando offline, inserir em `SyncQueueEntity` com `operationType = "FEEDBACK"`
+    - _Requirements: 24.1, 24.2, 24.6, 24.7_
+
+  - [ ] 17.3 Criar `FeedbackFormSheet` Composable
+    - Radio buttons "Funcionando" / "Problema"
+    - Dropdown `ProblemType` condicional (visível apenas quando "Problema" selecionado): broken, occupied, access_issues, payment_issues, cable_issues, slow_charging, other
+    - `TextField` para comentário opcional com contador de caracteres (máx. 500)
+    - Botão "Enviar" habilitado apenas quando validação passa (Problem_Type obrigatório se "Problema")
+    - _Requirements: 24.1, 24.2, 24.3, 24.4, 24.5_
+
+  - [ ] 17.4 Implementar `DetailViewModel` consumindo `GET /app/api/points/<id>`
+    - Expor `StateFlow<DetailUiState>` com loading/success/error
+    - Atualizar dados (incluindo indicador de confiabilidade) após submissão de feedback
+    - _Requirements: 25.1, 22.5_
+
+  - [ ] 17.5 Criar `ChargingPointDetailSheet` Composable
+    - Exibir todos os campos: nome, endereço, tipos de conector, potência, status de disponibilidade, indicador de confiabilidade, distância, horário de funcionamento, amenidades
+    - `LazyColumn` com os 20 feedbacks mais recentes (tipo, Problem_Type, comentário, timestamp relativo)
+    - Métricas de uso: último check-in, `Usage_Frequency`, `Usage_Trend`
+    - Botões "Navegar" e "Compartilhar"
+    - _Requirements: 25.1, 25.2, 25.3, 25.4, 25.5_
+
+  - [ ] 17.6 Implementar botão "Navegar"
+    - Abrir coordenadas no app de navegação preferido via `Intent(ACTION_VIEW, "geo:<lat>,<lon>?q=<lat>,<lon>")`
+    - Tratar `ActivityNotFoundException` exibindo mensagem ao usuário
+    - _Requirements: 25.6_
+
+  - [ ] 17.7 Implementar botão "Compartilhar"
+    - Usar `ShareCompat.IntentBuilder` para abrir o share sheet nativo com nome, endereço e coordenadas do ponto
+    - _Requirements: 25.7_
+
+  - [ ]* 17.8 Teste de propriedade Property 11 — rejeição de Problem sem Problem_Type
+    - **Property 11: Para qualquer submissão com `feedbackType = "problem"` e `problemType` nulo ou vazio, o botão de envio permanece desabilitado**
+    - **Validates: Requirements 24.2, 24.5**
+
+  - [ ]* 17.9 Teste de propriedade Property 18 — detail panel exibe 20 feedbacks mais recentes
+    - **Property 18: Para qualquer lista de feedbacks de tamanho n, o painel de detalhe exibe exatamente `min(n, 20)` entradas ordenadas do mais recente para o mais antigo**
+    - **Validates: Requirements 25.4**
+
+- [ ] 18. Checkpoint Sprint 2
+  - Ensure all Sprint 2 tests pass (grupos 17.1–17.9). Ask the user if questions arise.
+
+---
+
+## Sprint 3 — Check-ins, Reports & Sync (Req 26–28)
+
+- [ ] 19. Sprint 3 Check-ins, Reports & Sync
+  - [ ] 19.1 Criar branch `feature/sprint3-checkins-reports`
+    - Execute: `git checkout -b feature/sprint3-checkins-reports`
+    - _Requirements: 26, 27, 28_
+
+  - [ ] 19.2 Criar `CheckInEntity` + `CheckInDao` em Room
+    - Definir `CheckInEntity` com campos: `id`, `pointId`, `userId`, `notes: String?`, `checkedInAt: Long`, `checkedOutAt: Long?`, `duration: Long?`, `isSynced: Boolean`
+    - Implementar `CheckInDao` com `insert`, `update`, `getByUser`, `getActive`
+    - _Requirements: 26.1, 26.2, 26.3_
+
+  - [ ] 19.3 Implementar `CheckInRepository`
+    - `checkIn(pointId, userId, notes?)`: insere local + `POST /app/api/checkins`; se offline, enfileira em `SyncQueueEntity`
+    - `checkOut(checkInId)`: atualiza `checkedOutAt` e `duration` local + `POST /app/api/checkins/{id}/checkout`; se offline, enfileira em `SyncQueueEntity`
+    - _Requirements: 26.2, 26.5, 26.7, 26.8_
+
+  - [ ] 19.4 Criar `CheckInViewModel` com estado e contador de duração
+    - Expor `StateFlow<CheckInUiState>` com estados: idle, active (check-in em andamento), checked-out
+    - Contador de duração em tempo real usando `Flow` + `System.currentTimeMillis()`
+    - _Requirements: 26.1, 26.4, 26.5_
+
+  - [ ] 19.5 Criar `CheckInHistoryScreen`
+    - `LazyColumn` paginada via Paging 3 exibindo histórico de check-ins do usuário
+    - Exibir: nome do ponto, data/hora de check-in, duração, notas
+    - _Requirements: 26.6_
+
+  - [ ] 19.6 Criar `UsageMetricsCard` Composable
+    - Exibir ícone + label colorido para `usageFrequency` (Nunca/Raramente/Ocasionalmente/Frequentemente)
+    - Exibir ícone + label colorido para `usageTrend` (Crescendo/Estável/Caindo)
+    - _Requirements: 27.1, 27.2, 27.3, 27.4, 27.5_
+
+  - [ ] 19.7 Criar `InconsistencyReportEntity` + `ReportRepository`
+    - Definir `InconsistencyReportEntity` com campos: `id`, `pointId`, `userId`, `inconsistencyType`, `description`, `status`, `createdAt`, `isSynced`
+    - Implementar `ReportRepository.submitReport(pointId, type, description)`: insere local + `POST /app/api/reports`; se offline, enfileira em `SyncQueueEntity` com `operationType = "REPORT"`
+    - _Requirements: 28.1, 28.2, 28.5, 28.6, 28.7_
+
+  - [ ] 19.8 Criar `ReportFormSheet` Composable
+    - Dropdown com tipos de inconsistência: localização errada, conector incorreto, potência errada, informação desatualizada, não existe, endereço incorreto, outro
+    - `TextField` para descrição (mín. 1, máx. 500 chars) com contador de caracteres
+    - Validação: ambos os campos obrigatórios antes de habilitar "Enviar"
+    - _Requirements: 28.2, 28.3, 28.4, 28.5_
+
+  - [ ] 19.9 Criar `MyReportsScreen`
+    - `LazyColumn` exibindo `InconsistencyReport` do usuário
+    - Status colorido via `Chip`: pending (cinza), reviewed (amarelo), resolved (verde), rejected (vermelho)
+    - _Requirements: 28.8_
+
+  - [ ] 19.10 Implementar `SyncManager` como `CoroutineWorker` com WorkManager
+    - Registrar `PeriodicWorkRequest` com intervalo de 15 minutos, constraint `CONNECTED` e `exponential backoff`
+    - Processar toda a `SyncQueueEntity` pendente (FEEDBACK, CHECKIN, REPORT) ao executar
+    - Marcar itens como sincronizados ou incrementar `retryCount` em caso de falha
+    - _Requirements: 24.7, 26.8, 28.7_
+
+  - [ ]* 19.11 Teste de propriedade Property 12 — integridade do check-in em Room
+    - **Property 12: Para qualquer check-in inserido em Room, o registro pode ser recuperado com todos os campos íntegros e `checkedOutAt` começa como nulo**
+    - **Validates: Requirements 26.2**
+
+  - [ ]* 19.12 Teste de propriedade Property 17 — SyncQueue round-trip offline→online
+    - **Property 17: Para qualquer item enfileirado em `SyncQueueEntity` enquanto offline, após `SyncManager.doWork()` bem-sucedido, o item é marcado como sincronizado e não é reenviado**
+    - **Validates: Requirements 24.7, 26.8, 28.7**
+
+  - [ ]* 19.13 Teste de propriedade Property 19 — `checkedOutAt >= checkedInAt`
+    - **Property 19: Para qualquer check-out válido, `checkedOutAt >= checkedInAt` e `duration = checkedOutAt - checkedInAt >= 0`**
+    - **Validates: Requirements 26.5**
+
+  - [ ]* 19.14 Teste de propriedade Property 20 — rejeição de reporte incompleto
+    - **Property 20: Para qualquer combinação onde `inconsistencyType` é nulo/vazio ou `description` está vazia, o botão "Enviar" permanece desabilitado**
+    - **Validates: Requirements 28.5**
+
+- [ ] 20. Checkpoint Final — Ensure all tests pass
+  - Ensure all tests pass (grupos 1–19), ask the user if questions arise.
+
+- [ ] 21. Build and Release — APK Production for Android Device Installation
+  - [ ] 21.1 Configure release build signing
+    - Generate keystore file with `keytool` for APK signing (debug key for initial testing, release key for production)
+    - Store keystore securely; document location and passwords in secure vault (NOT in source control)
+    - Configure `build.gradle.kts` with `signingConfigs` block referencing keystore properties
+    - _Requirements: APK Production_
+
+  - [ ] 21.2 Optimize build configuration for release
+    - Enable ProGuard/R8 code shrinking and obfuscation in `build.gradle.kts`
+    - Configure `releaseImplementation` dependencies (remove debug/testing libraries)
+    - Set `minifyEnabled = true` and `shrinkResources = true` for release build type
+    - _Requirements: APK Production_
+
+  - [ ] 21.3 Build release APK
+    - Execute `./gradlew assembleRelease` to generate unsigned APK
+    - Or use Android Studio: Build → Generate Signed Bundle / APK → select Release build type
+    - Verify APK generated in `app/build/outputs/apk/release/`
+    - _Requirements: APK Production_
+
+  - [ ] 21.4 Sign and align APK
+    - Sign APK using `jarsigner` tool with keystore: `jarsigner -verbose -sigalg SHA1withRSA -digestalg SHA1 -keystore keystore.jks app-unsigned.apk alias_name`
+    - Align APK with `zipalign` utility: `zipalign -v 4 app-signed.apk app-release.apk`
+    - Verify alignment with `zipalign -c -v 4 app-release.apk`
+    - _Requirements: APK Production_
+
+  - [ ] 21.5 Create APK distribution package
+    - Generate final APK file: `app-release-X.Y.Z.apk` (versioned with app version code)
+    - Create `release-notes.md` with version history, bug fixes, and new features
+    - Generate `build-info.txt` with build date, version code, target Android version, and signing certificate fingerprint
+    - _Requirements: APK Production_
+
+  - [ ] 21.6 Test APK on physical Android device
+    - Install APK on test device: `adb install app-release.apk`
+    - Perform smoke testing on target device (API 26+ as specified in requirements)
+    - Verify app launches, authentication works, map displays, and core features function
+    - Test on both phones and tablets to ensure compatibility
+    - _Requirements: APK Production_
+
+  - [ ] 21.7 Create APK installation guide
+    - Document installation steps: download APK, enable Unknown Sources in settings, tap APK to install
+    - Create troubleshooting guide for common issues (insufficient storage, install failed, app crashes on launch)
+    - Provide device requirements (minimum Android API 26, recommended minimum 2GB RAM)
+    - Document how to report bugs and collect logs for support
+    - _Requirements: APK Production_
+
+  - [ ] 21.8 Set up CI/CD pipeline for APK builds (optional future)
+    - Configure GitHub Actions or GitLab CI to build release APK on tag push
+    - Automate APK signing and upload to artifact repository
+    - Store secure secrets (keystore password) in CI/CD platform vault
+    - _Requirements: APK Production (future enhancement)_
+
+- [ ] 22. Release — APK Distribution
+  - [ ] 22.1 Create release artifacts
+    - Package final APK with `release-notes.md`, `build-info.txt`, and installation guide
+    - Generate QR code pointing to APK download location (internal server or cloud storage)
+    - Create versioned release folder: `releases/v1.0.0/` with APK and documentation
+    - _Requirements: APK Distribution_
+
+  - [ ] 22.2 Document release procedure
+    - Write runbook for releasing APK to testers/end users
+    - Include rollback procedure if issues arise
+    - Document how to collect device logs and crash reports for debugging
+    - _Requirements: APK Distribution_
+
+  - [ ] 22.3 Distribute APK to QA and testers
+    - Share APK download link via secure channel (internal portal, email, or cloud storage)
+    - Collect feedback, bug reports, and device compatibility information
+    - Track installation and usage metrics (if analytics enabled)
+    - _Requirements: APK Distribution_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for faster MVP
@@ -346,7 +612,21 @@ This implementation plan transforms the existing Flask web application into a na
     { "id": 4, "tasks": ["2.4", "2.5", "3.5", "4.2", "4.3", "4.4", "5.4", "6.4", "8.4", "8.5", "9.4", "10.4", "11.1", "11.2"] },
     { "id": 5, "tasks": ["3.6", "3.7", "3.8", "5.5", "5.6", "6.5", "6.6", "7.4", "7.5", "11.3", "12.1"] },
     { "id": 6, "tasks": ["4.5", "12.2"] },
-    { "id": 7, "tasks": ["12.3", "13", "14"] }
+    { "id": 7, "tasks": ["12.3", "13", "14"] },
+    { "id": 8, "tasks": ["15.1"] },
+    { "id": 9, "tasks": ["15.2", "15.3"] },
+    { "id": 10, "tasks": ["15.4", "15.5", "15.6"] },
+    { "id": 11, "tasks": ["15.7", "15.8", "15.9", "15.10", "15.11", "15.12"] },
+    { "id": 12, "tasks": ["17.1"] },
+    { "id": 13, "tasks": ["17.2"] },
+    { "id": 14, "tasks": ["17.3", "17.4"] },
+    { "id": 15, "tasks": ["17.5", "17.6", "17.7"] },
+    { "id": 16, "tasks": ["17.8", "17.9"] },
+    { "id": 17, "tasks": ["19.1"] },
+    { "id": 18, "tasks": ["19.2", "19.3"] },
+    { "id": 19, "tasks": ["19.4", "19.5", "19.6", "19.7", "19.8"] },
+    { "id": 20, "tasks": ["19.9", "19.10"] },
+    { "id": 21, "tasks": ["19.11", "19.12", "19.13", "19.14"] }
   ]
 }
 ```
