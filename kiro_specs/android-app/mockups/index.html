@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elektra EV - Android Mockups</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { background: white; border-radius: 20px; padding: 40px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.15); margin-bottom: 30px; }
+        .app-logo { display: flex; align-items: center; justify-content: center; gap: 15px; margin-bottom: 20px; }
+        .app-logo .icon { width: 70px; height: 70px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 36px; }
+        .app-logo .title { font-size: 40px; font-weight: 700; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .subtitle { font-size: 16px; color: #666; margin-bottom: 10px; }
+        .project-info { background: #f8f9ff; padding: 15px; border-radius: 12px; margin: 20px 0; font-size: 14px; color: #555; line-height: 1.6; }
+        .screens-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 24px; margin-bottom: 30px; }
+        .screen-card { background: white; border: 2px solid #e1e1e1; border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.3s ease; text-decoration: none; color: inherit; display: block; position: relative; }
+        .screen-card:hover { transform: translateY(-6px); box-shadow: 0 12px 30px rgba(0,0,0,0.2); border-color: #667eea; }
+        .screen-card::before { content: 'English'; position: absolute; top: 16px; right: 16px; background: #667eea; color: white; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; }
+        .screen-header { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .screen-icon { width: 50px; height: 50px; border-radius: 14px; background: #f8f9ff; display: flex; align-items: center; justify-content: center; color: #667eea; font-size: 22px; }
+        .screen-title { font-size: 20px; font-weight: 600; color: #333; }
+        .screen-desc { font-size: 14px; color: #666; margin-bottom: 16px; }
+        .features-list { list-style: none; }
+        .features-list li { font-size: 13px; color: #555; margin-bottom: 8px; padding-left: 24px; position: relative; }
+        .features-list li:before { content: '✓'; position: absolute; left: 0; color: #28a745; font-weight: bold; }
+        .pt-badge { background: #fd7e14; color: white; padding: 4px 10px; border-radius: 12px; font-size: 10px; font-weight: 600; position: absolute; top: 50px; right: 16px; }
+        .cta-button { display: inline-block; padding: 16px 32px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 16px; font-size: 18px; font-weight: 600; cursor: pointer; text-decoration: none; transition: all 0.3s ease; margin-top: 20px; }
+        .cta-button:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(102,126,234,0.4); }
+        @media (max-width: 768px) { .screens-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="app-logo">
+                <div class="icon"><i class="fas fa-bolt"></i></div>
+                <div class="title">Elektra EV</div>
+            </div>
+            <div class="subtitle">Android App Mockups - Based on Existing Web App</div>
+            <div class="project-info">
+                <strong>Base:</strong> Web app "Elektra EV Charging" (Flask + Leaflet + SQLite)<br>
+                <strong>Adaptação:</strong> Android Material Design + Jetpack Compose<br>
+                <strong>Features:</strong> Todos os recursos do web app + novas funcionalidades Android<br>
+                <strong>Status:</strong> Mockups HTML para aprovação pré-implementação
+            </div>
+        </div>
+        
+        <h2 style="color: white; margin-bottom: 20px; text-align: center;">Available Mockups</h2>
+        <div class="screens-grid">
+            <!-- Login -->
+            <a href="login-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-sign-in-alt"></i></div>
+                    <div class="screen-title">Login Screen</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Tela de autenticação baseada no web app existente</div>
+                <ul class="features-list">
+                    <li>Design adaptado do web app (gradiente #667eea → #764ba2)</li>
+                    <li>Suporte Português/Inglês</li>
+                    <li>Validação de credenciais</li>
+                    <li>Material Design adaptation</li>
+                </ul>
+            </a>
+            
+            <!-- Map -->
+            <a href="map-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-map"></i></div>
+                    <div class="screen-title">Map Screen</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Mapa interativo baseado no Leaflet do web app</div>
+                <ul class="features-list">
+                    <li>Markers coloridos (Verde/Vermelho/Laranja/Cinza)</li>
+                    <li>Popups com botões "Funcionando"/"Problema"</li>
+                    <li>FABs (Filtro, Localização)</li>
+                    <li>Bottom navigation Android</li>
+                </ul>
+            </a>
+            
+            <!-- Filter -->
+            <a href="filter-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-filter"></i></div>
+                    <div class="screen-title">Filter Bottom Sheet</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Filtro por tipo de conector (Android bottom sheet)</div>
+                <ul class="features-list">
+                    <li>Checkboxes multi-seleção (Type1, Type2, CCS, CHAdeMO, Tesla, GB/T)</li>
+                    <li>Badge com contagem de filtros ativos</li>
+                    <li>Botões "Aplicar" e "Limpar"</li>
+                </ul>
+            </a>
+            
+            <!-- Detail -->
+            <a href="detail-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-info-circle"></i></div>
+                    <div class="screen-title">Detail Panel</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Detalhes do ponto de carga com todas informações</div>
+                <ul class="features-list">
+                    <li>Todas informações do ponto (nome, endereço, conector, pot��ncia)</li>
+                    <li>Badge de confiabilidade colorido</li>
+                    <li>Distância até o ponto</li>
+                    <li>Botões de ação (Check-in, Feedback, Reportar, Navegar, Compartilhar)</li>
+                </ul>
+            </a>
+            
+            <!-- Feedback -->
+            <a href="feedback-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-comment-dots"></i></div>
+                    <div class="screen-title">Feedback Form</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Formulário de feedback baseado no modal do web app</div>
+                <ul class="features-list">
+                    <li>Radio buttons "Funcionando" / "Problema"</li>
+                    <li>Dropdown condicional de tipos de problema</li>
+                    <li>Campo de comentário (max 500 caracteres)</li>
+                    <li>Validação e confirmação</li>
+                </ul>
+            </a>
+            
+            <!-- Check-in -->
+            <a href="checkin-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-clock"></i></div>
+                    <div class="screen-title">Check-in Screen</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Nova funcionalidade para registrar check-ins</div>
+                <ul class="features-list">
+                    <li>Contador de duração em tempo real</li>
+                    <li>Campo de notas opcional (max 200 caracteres)</li>
+                    <li>Botões "Check-out" e "Cancelar"</li>
+                </ul>
+            </a>
+            
+            <!-- Reports -->
+            <a href="reports-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-flag"></i></div>
+                    <div class="screen-title">Reports Screen</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Gerenciamento de reportes de inconsistência</div>
+                <ul class="features-list">
+                    <li>Lista de reportes enviados pelo usuário</li>
+                    <li>Status colorido (Pendente/Revisado/Resolvido/Rejeitado)</li>
+                    <li>Pesquisa e filtros</li>
+                </ul>
+            </a>
+            
+            <!-- Settings -->
+            <a href="settings-mockup.html" class="screen-card">
+                <div class="screen-header">
+                    <div class="screen-icon"><i class="fas fa-cog"></i></div>
+                    <div class="screen-title">Settings Screen</div>
+                    <div class="pt-badge">PT-BR</div>
+                </div>
+                <div class="screen-desc">Configurações do usuário adaptadas do web app</div>
+                <ul class="features-list">
+                    <li>Seleção de idioma (PT/EN)</li>
+                    <li>Unidade de distância (km/milhas)</li>
+                    <li>App de navegação preferido (Google Maps/Waze/OSM)</li>
+                    <li>Configurações de conta</li>
+                </ul>
+            </a>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="login-mockup.html" class="cta-button">
+                <i class="fas fa-play"></i> Start Interactive Prototype (Login → Map)
+            </a>
+        </div>
+        
+        <div class="header" style="background: white; margin-top: 30px;">
+            <h2 style="color: #333; margin-bottom: 20px;">Workflow de Aprovação</h2>
+            <div style="display: flex; justify-content: space-around; position: relative; margin: 30px 0;">
+                <div style="text-align: center; flex: 1;">
+                    <div style="width: 50px; height: 50px; background: #667eea; color: white; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-weight: 600;">1</div>
+                    <div style="font-size: 14px; font-weight: 600; color: #333;">Analisar Web App</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 14px; font-weight: 600; color: #333;">Criar Mockups HTML</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 14px; font-weight: 600; color: #333;">Revisão Stakeholders</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 14px; font-weight: 600; color: #333;">Aprovação Design</div>
+                </div>
+                <div style="flex: 1;">
+                    <div style="font-size: 14px; font-weight: 600; color: #333;">Implementação Android</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        console.log('Elektra EV Android Mockups');
+        console.log('Based on web app at: d:\\POCS\\elektra-app\\elektra');
+    </script>
+</body>
+</html>

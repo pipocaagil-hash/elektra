@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filter Bottom Sheet Mockup</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif; 
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; padding: 20px;
+        }
+        .bottom-sheet {
+            background: white; border-radius: 16px 16px 0 0; width: 100%; max-width: 400px; 
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.2); position: relative; animation: slideUp 0.3s ease;
+        }
+        .sheet-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .sheet-title { font-size: 18px; font-weight: 600; color: #333; }
+        .close-btn { background: none; border: none; font-size: 24px; color: #666; cursor: pointer; }
+        .sheet-content { padding: 20px; }
+        .filter-group { margin-bottom: 20px; }
+        .filter-group-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; color: #333; }
+        .checkbox-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .checkbox-item:last-child { border-bottom: none; }
+        .checkbox-input { width: 24px; height: 24px; margin-right: 12px; }
+        .checkbox-label { font-size: 16px; color: #333; flex: 1; }
+        .filter-count { background: #667eea; color: white; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+        .sheet-actions { padding: 20px; border-top: 1px solid #eee; display: flex; gap: 12px; }
+        .btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; }
+        .btn-clear { background: #f8f9ff; color: #667eea; border: 2px solid #667eea; }
+        .btn-apply { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Language toggle -->
+    <div style="position:fixed;top:16px;right:16px;z-index:999;display:flex;gap:8px;">
+        <button onclick="setLang('pt')" id="btn-pt" style="padding:6px 14px;border-radius:6px;border:2px solid #667eea;background:#667eea;color:white;font-weight:600;cursor:pointer;">PT</button>
+        <button onclick="setLang('en')" id="btn-en" style="padding:6px 14px;border-radius:6px;border:2px solid #667eea;background:white;color:#667eea;font-weight:600;cursor:pointer;">EN</button>
+    </div>
+
+    <div class="bottom-sheet">
+        <div class="sheet-header">
+            <div class="sheet-title" id="sheet-title">Filtrar por Tipo de Conector</div>
+            <button class="close-btn" onclick="window.history.back()">×</button>
+        </div>
+        <div class="sheet-content">
+            <div class="filter-group">
+                <div class="filter-group-title" id="group-title">Tipos disponíveis <span class="filter-count" id="filter-count">2 ativos</span></div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="type1">
+                    <label class="checkbox-label" for="type1">Type 1 (J1772)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="type2" checked>
+                    <label class="checkbox-label" for="type2">Type 2 (Mennekes)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="ccs" checked>
+                    <label class="checkbox-label" for="ccs">CCS (Combo)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="chademo">
+                    <label class="checkbox-label" for="chademo">CHAdeMO</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="tesla">
+                    <label class="checkbox-label" for="tesla">Tesla</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" class="checkbox-input" id="gbt">
+                    <label class="checkbox-label" for="gbt">GB/T</label>
+                </div>
+            </div>
+        </div>
+        <div class="sheet-actions">
+            <button class="btn btn-clear" id="btn-clear" onclick="clearFilters()">Limpar Filtros</button>
+            <button class="btn btn-apply" id="btn-apply" onclick="applyFilters()">Aplicar Filtros</button>
+        </div>
+    </div>
+
+    <script>
+        const i18n = {
+            pt: {
+                title: 'Filtrar por Tipo de Conector',
+                group: 'Tipos disponíveis',
+                active: 'ativos',
+                clear: 'Limpar Filtros',
+                apply: 'Aplicar Filtros',
+                applied: 'Filtros aplicados! Voltando ao mapa...'
+            },
+            en: {
+                title: 'Filter by Connector Type',
+                group: 'Available Connector Types',
+                active: 'active',
+                clear: 'Clear Filters',
+                apply: 'Apply Filters',
+                applied: 'Filters applied! Returning to map...'
+            }
+        };
+        let lang = 'pt';
+
+        function setLang(l) {
+            lang = l;
+            const t = i18n[l];
+            document.getElementById('sheet-title').textContent = t.title;
+            document.getElementById('group-title').innerHTML = t.group + ' <span class="filter-count" id="filter-count"></span>';
+            document.getElementById('btn-clear').textContent = t.clear;
+            document.getElementById('btn-apply').textContent = t.apply;
+            document.getElementById('btn-pt').style.background = l === 'pt' ? '#667eea' : 'white';
+            document.getElementById('btn-pt').style.color = l === 'pt' ? 'white' : '#667eea';
+            document.getElementById('btn-en').style.background = l === 'en' ? '#667eea' : 'white';
+            document.getElementById('btn-en').style.color = l === 'en' ? 'white' : '#667eea';
+            updateFilterCount();
+        }
+
+        function updateFilterCount() {
+            const count = document.querySelectorAll('input[type="checkbox"]:checked').length;
+            const el = document.getElementById('filter-count');
+            if (el) el.textContent = count + ' ' + i18n[lang].active;
+        }
+
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.addEventListener('change', updateFilterCount));
+        setLang('pt');
+
+        function clearFilters() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            updateFilterCount();
+        }
+        function applyFilters() {
+            alert(i18n[lang].applied);
+        }
+    </script>
+</body>
+</html>

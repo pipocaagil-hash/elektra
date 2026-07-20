@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elektra EV - Login Mockup (Android Adaptation)</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Based on existing web app styling from map_view.html */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Android Material Design adaptation */
+        .header {
+            background: white;
+            padding: 24px 24px 16px;
+            text-align: center;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .app-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .app-logo .icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .app-logo .title {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tagline {
+            color: #666;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+        
+        .form-container {
+            padding: 24px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 2px solid #e1e1e1;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+            font-size: 18px;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 18px;
+        }
+        
+        .password-toggle:hover {
+            color: #667eea;
+        }
+        
+        /* Button matching web app styling */
+        .login-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            margin-top: 8px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .login-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* Register link adapted from web app */
+        .register-section {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .register-text {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .register-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .register-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        /* Language selector adapted from web app */
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 10;
+        }
+        
+        .language-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .language-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .language-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        /* Error states matching web app .flash.error */
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #f5c6cb;
+            margin-bottom: 16px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+        
+        .input-error {
+            border-color: #dc3545 !important;
+        }
+        
+        /* Android Material Design specific */
+        .material-ripple {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .material-ripple:after {
+            content: "";
+            display: block;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            background-image: radial-gradient(circle, #000 10%, transparent 10.01%);
+            background-repeat: no-repeat;
+            background-position: 50%;
+            transform: scale(10, 10);
+            opacity: 0;
+            transition: transform .5s, opacity 1s;
+        }
+        
+        .material-ripple:active:after {
+            transform: scale(0, 0);
+            opacity: .3;
+            transition: 0s;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 480px) {
+            .login-container {
+                border-radius: 12px;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .input-field {
+                padding: 14px 14px 14px 44px;
+            }
+            
+            .input-icon {
+                left: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Language selector adapted from web app -->
+    <div class="language-selector">
+        <button class="language-btn active" id="lang-pt" onclick="changeLanguage('pt-BR')">PT</button>
+        <button class="language-btn" id="lang-en" onclick="changeLanguage('en')">EN</button>
+    </div>
+    
+    <div class="login-container">
+        <div class="header">
+            <div class="app-logo">
+                <div class="icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="title">Elektra EV</div>
+            </div>
+            <div class="tagline" id="login-tagline">Recarga inteligente para veículos elétricos</div>
+        </div>
+        
+        <!-- Error message matching web app .flash.error -->
+        <div class="error-message" id="error-message">
+            <i class="fas fa-exclamation-circle"></i>
+            <span id="error-text">Credenciais inválidas. Tente novamente.</span>
+        </div>
+        
+        <div class="form-container">
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label class="input-label" for="username" id="username-label">Usuário</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-user input-icon"></i>
+                        <input type="text" id="username" class="input-field" placeholder="admin" required>
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label" for="password" id="password-label">Senha</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" id="password" class="input-field" placeholder="password123" required>
+                        <button type="button" class="password-toggle" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="login-btn material-ripple" id="login-button">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span id="login-text"> Entrar</span>
+                </button>
+            </form>
+            
+            <div class="register-section">
+                <div class="register-text" id="no-account">Não tem uma conta?</div>
+                <button class="register-btn material-ripple" onclick="goToRegister()" id="register-button">
+                    <i class="fas fa-user-plus"></i>
+                    <span id="register-text"> Criar Conta</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Translation dictionary matching web app
+        const translations = {
+            'pt-BR': {
+                tagline: 'Recarga inteligente para veículos elétricos',
+                usernameLabel: 'Usuário',
+                usernamePlaceholder: 'admin',
+                passwordLabel: 'Senha',
+                passwordPlaceholder: 'password123',
+                loginText: ' Entrar',
+                noAccount: 'Não tem uma conta?',
+                registerText: ' Criar Conta',
+                errorInvalid: 'Credenciais inválidas. Tente novamente.'
+            },
+            'en': {
+                tagline: 'Smart charging for electric vehicles',
+                usernameLabel: 'Username',
+                usernamePlaceholder: 'admin',
+                passwordLabel: 'Password',
+                passwordPlaceholder: 'password123',
+                loginText: ' Login',
+                noAccount: 'Don\'t have an account?',
+                registerText: ' Create Account',
+                errorInvalid: 'Invalid credentials. Please try again.'
+            }
+        };
+        
+        let currentLanguage = 'pt-BR';
+        
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update active button
+            document.getElementById('lang-pt').classList.toggle('active', lang === 'pt-BR');
+            document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+            
+            // Update all text
+            const t = translations[lang];
+            document.getElementById('login-tagline').textContent = t.tagline;
+            document.getElementById('username-label').textContent = t.usernameLabel;
+            document.getElementById('username').placeholder = t.usernamePlaceholder;
+            document.getElementById('password-label').textContent = t.passwordLabel;
+            document.getElementById('password').placeholder = t.passwordPlaceholder;
+            document.getElementById('login-text').textContent = t.loginText;
+            document.getElementById('no-account').textContent = t.noAccount;
+            document.getElementById('register-text').textContent = t.registerText;
+            document.getElementById('error-text').textContent = t.errorInvalid;
+        }
+        
+        function togglePassword() {
+            const passwordField = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorMessage = document.getElementById('error-message');
+            
+            // Mock validation matching web app credentials
+            const validCredentials = [
+                { user: 'admin', pass: 'password123' },
+                { user: 'user', pass: 'password123' }
+            ];
+            
+            const isValid = validCredentials.some(cred => 
+                cred.user === username && cred.pass === password
+            );
+            
+            if (isValid) {
+                // Success - show success message
+                errorMessage.style.display = 'none';
+                errorMessage.classList.remove('show');
+                
+                // In real app, would redirect to map
+                alert(currentLanguage === 'pt-BR' 
+                    ? 'Login bem-sucedido! Redirecionando...' 
+                    : 'Login successful! Redirecting...');
+                
+                // Simulate navigation to map screen
+                setTimeout(() => {
+                    window.location.href = 'map-mockup.html';
+                }, 1000);
+            } else {
+                // Error - show error message
+                errorMessage.style.display = 'block';
+                setTimeout(() => {
+                    errorMessage.classList.add('show');
+                }, 10);
+                
+                // Highlight error fields
+                document.getElementById('username').classList.add('input-error');
+                document.getElementById('password').classList.add('input-error');
+                
+                setTimeout(() => {
+                    document.getElementById('username').classList.remove('input-error');
+                    document.getElementById('password').classList.remove('input-error');
+                }, 2000);
+            }
+        }
+        
+        function goToRegister() {
+            alert(currentLanguage === 'pt-BR' 
+                ? 'Redirecionando para página de registro...' 
+                : 'Redirecting to registration page...');
+        }
+        
+        // Initialize with Portuguese
+        changeLanguage('pt-BR');
+    </script>
+</body>
+</html>

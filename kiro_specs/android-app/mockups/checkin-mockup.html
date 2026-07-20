@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in Screen Mockup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+        .device-frame { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden; max-width: 400px; margin: 0 auto; }
+        .screen-header { padding: 20px; background: #f8f9ff; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; font-size: 20px; color: #666; cursor: pointer; }
+        .screen-content { padding: 20px; }
+        .point-header { text-align: center; margin-bottom: 30px; }
+        .point-icon { width: 80px; height: 80px; background: linear-gradient(135deg, #28a745 0%, #667eea 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 40px; margin: 0 auto 15px; }
+        .point-title { font-size: 20px; font-weight: 700; color: #333; margin-bottom: 10px; }
+        .point-address { font-size: 14px; color: #666; }
+        .duration-counter { text-align: center; margin-bottom: 30px; }
+        .timer { font-size: 64px; font-weight: 700; color: #333; font-family: monospace; margin: 10px 0; }
+        .timer-label { font-size: 14px; color: #666; text-transform: uppercase; letter-spacing: 2px; }
+        .comment-section { margin-bottom: 30px; }
+        .comment-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #333; }
+        .comment-input { width: 100%; padding: 14px; border: 2px solid #e1e1e1; border-radius: 12px; font-size: 14px; resize: vertical; min-height: 80px; }
+        .char-counter { text-align: right; font-size: 12px; color: #666; margin-top: 4px; }
+        .action-buttons { display: flex; flex-direction: column; gap: 12px; }
+        .btn { padding: 16px; border-radius: 12px; border: none; font-weight: 600; font-size: 16px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 12px rgba(102,126,234,0.4); }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102,126,234,0.5); }
+        .btn-secondary { background: white; color: #667eea; border: 2px solid #667eea; }
+        .btn-secondary:hover { background: #f8f9ff; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-danger:hover { background: #c82333; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(220,53,69,0.4); }
+        .active-indicator { text-align: center; margin-top: 20px; padding: 12px; background: #d4edda; border-radius: 10px; color: #155724; font-size: 14px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: white; margin-bottom: 10px;">Check-in Screen</h2>
+        <button class="btn" style="padding: 10px 24px; background: white; color: #667eea; border: none; border-radius: 8px; cursor: pointer;" onclick="startCheckin()">Start Check-in</button>
+    </div>
+    
+    <div class="device-frame">
+        <div class="screen-header">
+            <button class="close-btn" onclick="window.history.back()">←</button>
+            <div style="color: #667eea; font-weight: 600;" id="checkin-title">Check-in Ativo</div>
+            <div style="width: 30px;"></div>
+        </div>
+        <div class="screen-content">
+            <div class="point-header">
+                <div class="point-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="point-title" id="point-name">Ponto de Carga - Berlin Mitte</div>
+                <div class="point-address" id="point-address">Mitte, Berlin</div>
+            </div>
+            
+            <div class="duration-counter" id="duration-section" style="display: none;">
+                <div class="timer-label" id="timer-label">Duração do Check-in</div>
+                <div class="timer" id="duration">00:00:00</div>
+            </div>
+            
+            <div class="comment-section">
+                <div class="comment-label" id="comment-label">Comentário (opcional)</div>
+                <textarea class="comment-input" id="comment" placeholder="Adicione comentários sobre o seu check-in..." maxlength="200" oninput="updateCharCounter()"></textarea>
+                <div class="char-counter">
+                    <span id="char-count">0</span> / 200
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn btn-primary" id="checkin-btn" onclick="toggleCheckin()">
+                    <i class="fas fa-check-circle"></i>
+                    <span id="checkin-text">Iniciar Check-in</span>
+                </button>
+                <button class="btn btn-secondary" id="checkout-btn" onclick="finishCheckin()" style="display: none;">
+                    <i class="fas fa-stopwatch"></i>
+                    <span id="checkout-text">Finalizar Check-in</span>
+                </button>
+                <button class="btn btn-danger" onclick="cancelCheckin()">
+                    <i class="fas fa-times-circle"></i>
+                    <span id="cancel-text">Cancelar Check-in</span>
+                </button>
+            </div>
+            
+            <div class="active-indicator" id="active-indicator" style="display: none;">
+                <i class="fas fa-circle"></i>
+                <span id="active-text">Check-in ativo - Aguarde a conclusão</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentLang = 'pt-BR';
+        let checkinActive = false;
+        let checkinStartTime = null;
+        let timerInterval = null;
+        let activeCheckinId = null;
+        
+        const translations = {
+            'pt-BR': {
+                title: 'Check-in Ativo',
+                pointName: 'Ponto de Carga - Berlin Mitte',
+                pointAddress: 'Mitte, Berlin',
+                commentLabel: 'Comentário (opcional)',
+                commentPlaceholder: 'Adicione comentários sobre o seu check-in...',
+                checkinText: 'Iniciar Check-in',
+                checkoutText: 'Finalizar Check-in',
+                cancelText: 'Cancelar Check-in',
+                timerLabel: 'Duração do Check-in',
+                activeText: 'Check-in ativo - Aguarde a conclusão',
+                cancelConfirm: 'Tem certeza que deseja cancelar o check-in?',
+                cancelSuccess: 'Check-in cancelado',
+                startSuccess: 'Check-in iniciado!',
+                finishSuccess: 'Check-in finalizado com sucesso!'
+            },
+            'en': {
+                title: 'Active Check-in',
+                pointName: 'Charging Point - Berlin Mitte',
+                pointAddress: 'Mitte, Berlin',
+                commentLabel: 'Comment (optional)',
+                commentPlaceholder: 'Add comments about your check-in...',
+                checkinText: 'Start Check-in',
+                checkoutText: 'Finish Check-in',
+                cancelText: 'Cancel Check-in',
+                timerLabel: 'Check-in Duration',
+                activeText: 'Check-in active - Please wait for completion',
+                cancelConfirm: 'Are you sure you want to cancel the check-in?',
+                cancelSuccess: 'Check-in cancelled',
+                startSuccess: 'Check-in started!',
+                finishSuccess: 'Check-in completed successfully!'
+            }
+        };
+        
+        function updateLanguage() {
+            const t = translations[currentLang];
+            
+            document.getElementById('checkin-title').textContent = t.title;
+            document.getElementById('point-name').textContent = t.pointName;
+            document.getElementById('point-address').textContent = t.pointAddress;
+            document.getElementById('comment-label').textContent = t.commentLabel;
+            document.getElementById('comment').placeholder = t.commentPlaceholder;
+            document.getElementById('checkin-text').textContent = t.checkinText;
+            document.getElementById('checkout-text').textContent = t.checkoutText;
+            document.getElementById('cancel-text').textContent = t.cancelText;
+            document.getElementById('timer-label').textContent = t.timerLabel;
+            document.getElementById('active-text').textContent = t.activeText;
+        }
+        
+        function toggleCheckin() {
+            if (checkinActive) return;
+            
+            checkinActive = true;
+            checkinStartTime = Date.now();
+            activeCheckinId = Math.floor(Math.random() * 1000);
+            
+            // Update UI
+            document.getElementById('checkin-btn').style.display = 'none';
+            document.getElementById('checkout-btn').style.display = 'flex';
+            document.getElementById('duration-section').style.display = 'block';
+            document.getElementById('active-indicator').style.display = 'block';
+            
+            alert(translations[currentLang].startSuccess);
+            
+            // Start timer
+            updateTimer();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        function updateTimer() {
+            if (!checkinActive) return;
+            
+            const elapsed = Date.now() - checkinStartTime;
+            const hours = Math.floor(elapsed / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('duration').textContent = 
+                String(hours).padStart(2, '0') + ':' + 
+                String(minutes).padStart(2, '0') + ':' + 
+                String(seconds).padStart(2, '0');
+        }
+        
+        function finishCheckin() {
+            if (!checkinActive) return;
+            
+            clearInterval(timerInterval);
+            const elapsed = Date.now() - checkinStartTime;
+            
+            alert(translations[currentLang].finishSuccess + '\n\n' +
+                  'Check-in ID: ' + activeCheckinId + '\n' +
+                  'Duration: ' + (elapsed / 1000).toFixed(0) + ' seconds');
+            
+            resetCheckin();
+        }
+        
+        function cancelCheckin() {
+            if (!checkinActive) return;
+            
+            if (confirm(translations[currentLang].cancelConfirm)) {
+                clearInterval(timerInterval);
+                alert(translations[currentLang].cancelSuccess);
+                resetCheckin();
+            }
+        }
+        
+        function resetCheckin() {
+            checkinActive = false;
+            checkinStartTime = null;
+            activeCheckinId = null;
+            
+            document.getElementById('checkin-btn').style.display = 'flex';
+            document.getElementById('checkout-btn').style.display = 'none';
+            document.getElementById('duration-section').style.display = 'none';
+            document.getElementById('active-indicator').style.display = 'none';
+            document.getElementById('duration').textContent = '00:00:00';
+            document.getElementById('comment').value = '';
+            document.getElementById('char-count').textContent = '0';
+        }
+        
+        function updateCharCounter() {
+            const count = document.getElementById('comment').value.length;
+            document.getElementById('char-count').textContent = count;
+        }
+        
+        function startCheckin() {
+            alert('Starting check-in process...');
+            toggleCheckin();
+        }
+        
+        // Initialize
+        updateLanguage();
+        
+        // Add language toggle
+        const langToggle = document.createElement('div');
+        langToggle.style.position = 'fixed';
+        langToggle.style.top = '20px';
+        langToggle.style.right = '20px';
+        langToggle.innerHTML = `
+            <button class="btn" onclick="currentLang='pt-BR'; updateLanguage()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">PT</button>
+            <button class="btn" onclick="currentLang='en'; updateLanguage()" style="background: white; color: #667eea; border: 2px solid #667eea; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px;">EN</button>
+        `;
+        document.body.appendChild(langToggle);
+    </script>
+</body>
+</html>

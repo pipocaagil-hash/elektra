@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Panel Mockup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; min-height: 100vh; padding: 20px; }
+        .mockup-container { max-width: 400px; margin: 0 auto; }
+        .device-frame { background: white; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); overflow: hidden; }
+        .panel {
+            position: relative; width: 100%; background: white;
+            border-radius: 16px; z-index: 1000;
+        }
+        .panel-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .close-btn { background: none; border: none; font-size: 24px; color: #666; cursor: pointer; }
+        .point-title { font-size: 18px; font-weight: 600; color: #333; }
+        .panel-content { padding: 20px; }
+        .info-grid { margin-bottom: 20px; }
+        .info-item { display: flex; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+        .info-label { font-size: 14px; color: #666; font-weight: 500; width: 120px; }
+        .info-value { font-size: 14px; color: #333; flex: 1; }
+        .reliability-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+        .reliability-green { background: #d4edda; color: #155724; }
+        .reliability-yellow { background: #fff3cd; color: #856404; }
+        .reliability-red { background: #f8d7da; color: #721c24; }
+        .reliability-gray { background: #e2e3e5; color: #41464b; }
+        .distance-display { background: #f8f9ff; padding: 10px 16px; border-radius: 10px; margin-bottom: 20px; }
+        .distance-icon { color: #667eea; margin-right: 8px; }
+        .metrics-section { background: #f8f9ff; padding: 15px; border-radius: 12px; margin-bottom: 20px; }
+        .metrics-title { font-size: 14px; font-weight: 600; color: #666; margin-bottom: 10px; }
+        .metric-item { display: flex; align-items: center; margin-bottom: 8px; font-size: 13px; }
+        .metric-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-right: 10px; font-size: 14px; }
+        .metric-green { background: #d4edda; color: #155724; }
+        .metric-yellow { background: #fff3cd; color: #856404; }
+        .metric-red { background: #f8d7da; color: #721c24; }
+        .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .action-btn { padding: 14px; border: 2px solid #667eea; border-radius: 12px; background: white; color: #667eea; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .action-btn:hover { background: #667eea; color: white; }
+        .action-btn.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-color: #667eea; color: white; }
+        .action-btn.primary:hover { background: linear-gradient(135deg, #764ba2 0%, #667eea 100%); }
+        .feedback-badge { background: #dc3545; color: white; padding: 4px 8px; border-radius: 10px; font-size: 12px; }
+        .last-feedback { font-size: 13px; color: #666; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="mockup-container">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="color: #667eea; margin-bottom: 10px;">Detail Panel — Charging Point</h2>
+        </div>
+        
+        <div class="device-frame">
+            <div class="panel" id="detailPanel">
+                <div class="panel-header">
+                    <div class="point-title" id="panel-title">Ponto de Carga - Berlin Mitte</div>
+                    <button class="close-btn" onclick="togglePanel()">×</button>
+                </div>
+                <div class="panel-content">
+                    <span class="reliability-badge reliability-green" id="reliability-badge">78% Confiable</span>
+                    
+                    <div class="distance-display">
+                        <i class="fas fa-map-marker-alt distance-icon"></i>
+                        <span id="distance">1.4 km</span>
+                    </div>
+                    
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">Endereço:</div>
+                            <div class="info-value" id="address">Mitte, Berlin</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Tipo:</div>
+                            <div class="info-value" id="type">Type 2 (Mennekes)</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Potência:</div>
+                            <div class="info-value" id="power">22kW</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Status:</div>
+                            <div class="info-value" id="status" style="color: #28a745;">Livre</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">Horário:</div>
+                            <div class="info-value" id="hours">24/7</div>
+                        </div>
+                    </div>
+                    
+                    <div class="metrics-section">
+                        <div class="metrics-title">Métricas de Uso</div>
+                        <div class="metric-item">
+                            <div class="metric-icon metric-green">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <span id="last-checkin">Último check-in: Há 2 horas</span>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-icon metric-yellow">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <span id="usage-freq">Frequência: Ocasionalmente</span>
+                        </div>
+                        <div class="metric-item">
+                            <div class="metric-icon metric-green">
+                                <i class="fas fa-arrow-up"></i>
+                            </div>
+                            <span id="usage-trend">Tendência: Crescendo</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="action-btn primary" onclick="alert('Check-in iniciado!')">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="checkin-btn-text">Check-in</span>
+                        </button>
+                        <div class="feedback-badge" style="margin-top: 10px; margin-bottom: 10px;">
+                            24 avaliações
+                        </div>
+                        <div class="actions-grid">
+                            <button class="action-btn" onclick="alert('Formulário de feedback aberto!')">
+                                <i class="fas fa-comment-dots"></i>
+                                Feedback
+                            </button>
+                            <button class="action-btn" onclick="alert('Reportar problema aberto!')">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                Reportar
+                            </button>
+                            <button class="action-btn" onclick="window.open('https://www.google.com/maps/search/?api=1&query=52.520008,13.404954', '_blank')">
+                                <i class="fas fa-directions"></i>
+                                Navegar
+                            </button>
+                            <button class="action-btn" onclick="alert('Link copiado!')">
+                                <i class="fas fa-share-alt"></i>
+                                Compartilhar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="last-feedback" id="last-feedback-text">
+                        Última avaliação: Funcionando (Há 5 horas)
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function togglePanel() {
+            const panel = document.getElementById('detailPanel');
+            panel.classList.toggle('open');
+        }
+        
+        const translations = {
+            'pt-BR': {
+                title: 'Ponto de Carga - Berlin Mitte',
+                address: 'Mitte, Berlin',
+                type: 'Type 2 (Mennekes)',
+                power: '22kW',
+                status: 'Livre',
+                hours: '24/7',
+                reliability: '78% Confiável',
+                reliabilityClass: 'reliability-green',
+                distance: '1.4 km',
+                lastCheckin: 'Último check-in: Há 2 horas',
+                usageFreq: 'Frequência: Ocasionalmente',
+                usageTrend: 'Tendência: Crescendo',
+                checkinBtn: 'Check-in',
+                feedbackText: 'Última avaliação: Funcionando (Há 5 horas)'
+            },
+            'en': {
+                title: 'Charging Point - Berlin Mitte',
+                address: 'Mitte, Berlin',
+                type: 'Type 2 (Mennekes)',
+                power: '22kW',
+                status: 'Available',
+                hours: '24/7',
+                reliability: '78% Reliable',
+                reliabilityClass: 'reliability-green',
+                distance: '1.4 km',
+                lastCheckin: 'Last check-in: 2 hours ago',
+                usageFreq: 'Frequency: Occasionally',
+                usageTrend: 'Trend: Growing',
+                checkinBtn: 'Check-in',
+                feedbackText: 'Last feedback: Working (5 hours ago)'
+            }
+        };
+        
+        let currentLang = 'pt-BR';
+        
+        function changeLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+            
+            document.getElementById('panel-title').textContent = t.title;
+            document.getElementById('address').textContent = t.address;
+            document.getElementById('type').textContent = t.type;
+            document.getElementById('power').textContent = t.power;
+            document.getElementById('status').textContent = t.status;
+            document.getElementById('hours').textContent = t.hours;
+            document.getElementById('reliability-badge').textContent = t.reliability;
+            document.getElementById('reliability-badge').className = 'reliability-badge ' + t.reliabilityClass;
+            document.getElementById('distance').textContent = t.distance;
+            document.getElementById('last-checkin').textContent = t.lastCheckin;
+            document.getElementById('usage-freq').textContent = t.usageFreq;
+            document.getElementById('usage-trend').textContent = t.usageTrend;
+            document.getElementById('checkin-btn-text').textContent = t.checkinBtn;
+            document.getElementById('last-feedback-text').textContent = t.feedbackText;
+        }
+        
+        // Add language toggle
+        const langToggle = document.createElement('div');
+        langToggle.style.position = 'fixed';
+        langToggle.style.top = '20px';
+        langToggle.style.right = '20px';
+        langToggle.innerHTML = `
+            <button class="btn" onclick="changeLanguage('pt-BR')" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">PT</button>
+            <button class="btn" onclick="changeLanguage('en')" style="background: white; color: #667eea; border: 2px solid #667eea; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px;">EN</button>
+        `;
+        document.body.appendChild(langToggle);
+    </script>
+</body>
+</html>

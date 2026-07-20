@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback Form Mockup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: rgba(0,0,0,0.5); min-height: 100vh; padding: 20px; }
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 16px; width: 100%; max-width: 400px; overflow: hidden; animation: slideUp 0.3s ease; }
+        .modal-header { padding: 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .modal-title { font-size: 18px; font-weight: 600; color: #333; }
+        .close-btn { background: none; border: none; font-size: 24px; color: #666; cursor: pointer; }
+        .modal-body { padding: 20px; }
+        .point-info { background: #f8f9ff; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .point-name { font-size: 16px; font-weight: 600; color: #333; margin-bottom: 5px; }
+        .point-address { font-size: 13px; color: #666; }
+        .feedback-section { margin-bottom: 20px; }
+        .feedback-label { font-size: 14px; font-weight: 600; margin-bottom: 12px; color: #333; }
+        .radio-option { display: flex; align-items: center; padding: 12px 16px; margin-bottom: 8px; border: 2px solid #e1e1e1; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .radio-option:hover { border-color: #667eea; background: #f8f9ff; }
+        .radio-option.selected { border-color: #667eea; background: #f8f9ff; }
+        .radio-input { width: 20px; height: 20px; margin-right: 12px; }
+        .radio-label { font-size: 14px; color: #333; flex: 1; }
+        .problem-options { display: none; margin-top: 10px; animation: fadeIn 0.3s; }
+        .problem-options.visible { display: block; }
+        .problem-select { width: 100%; padding: 12px; border: 2px solid #e1e1e1; border-radius: 10px; font-size: 14px; margin-bottom: 12px; }
+        .comment-section { margin-bottom: 16px; }
+        .comment-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #333; }
+        .comment-input { width: 100%; padding: 12px; border: 2px solid #e1e1e1; border-radius: 10px; font-size: 14px; resize: vertical; min-height: 80px; }
+        .char-counter { text-align: right; font-size: 12px; color: #666; margin-top: 4px; }
+        .modal-footer { padding: 16px 20px; border-top: 1px solid #eee; display: flex; gap: 12px; }
+        .btn { flex: 1; padding: 14px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; transition: all 0.3s; }
+        .btn-cancel { background: #f8f9ff; color: #667eea; border: 2px solid #667eea; }
+        .btn-cancel:hover { background: #667eea; color: white; }
+        .btn-submit { background: #dc3545; color: white; }
+        .btn-submit:hover { background: #c82333; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(220,53,69,0.3); }
+        .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #667eea; margin-bottom: 10px;">Feedback Form</h2>
+        <button class="btn" style="padding: 10px 24px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;" onclick="toggleModal()">Open Form</button>
+    </div>
+    
+    <div class="modal" id="feedbackModal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modal-title">Feedback do Ponto de Carga</div>
+                <button class="close-btn" onclick="toggleModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="point-info">
+                    <div class="point-name" id="point-name">Ponto de Carga - Berlin Mitte</div>
+                    <div class="point-address" id="point-address">Mitte, Berlin</div>
+                </div>
+                
+                <div class="feedback-section">
+                    <div class="feedback-label" id="feedback-label">O ponto está funcionando?</div>
+                    <label class="radio-option selected" onclick="selectFeedback('working', this)">
+                        <input type="radio" name="feedback" value="working" class="radio-input" checked onchange="handleFeedbackChange()">
+                        <span class="radio-label" id="working-label">✓ Funcionando</span>
+                    </label>
+                    <label class="radio-option" onclick="selectFeedback('problem', this)">
+                        <input type="radio" name="feedback" value="problem" class="radio-input" onchange="handleFeedbackChange()">
+                        <span class="radio-label" id="problem-label">⚠ Problema</span>
+                    </label>
+                </div>
+                
+                <div class="problem-options" id="problem-options">
+                    <label class="problem-label" id="problem-select-label" style="display:block; margin-bottom:8px; font-size:13px;">Selecione o tipo de problema:</label>
+                    <select class="problem-select" id="problem-type" disabled>
+                        <option value="" disabled selected>Selecione o tipo...</option>
+                        <option value="not_working">Carregador não está funcionando</option>
+                        <option value="incompatible_connector">Conector incompatível ou danificado</option>
+                        <option value="no_power">Não está fornecendo energia</option>
+                        <option value="inaccessible">Ponto inacessível (bloqueado/fechado)</option>
+                        <option value="occupied_by_ice">Vaga ocupada por veículo não elétrico</option>
+                        <option value="damaged_equipment">Equipamento danificado fisicamente</option>
+                        <option value="other">Outro</option>
+                    </select>
+                </div>
+                
+                <div class="comment-section">
+                    <div class="comment-label" id="comment-label">Comentário (opcional)</div>
+                    <textarea class="comment-input" id="comment" placeholder="Deixe seu comentário aqui (máx 500 caracteres)..." maxlength="500" oninput="updateCharCounter()"></textarea>
+                    <div class="char-counter">
+                        <span id="char-count">0</span> / 500
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="toggleModal()" id="cancel-btn">Cancelar</button>
+                <button class="btn btn-submit" id="submit-btn" disabled onclick="submitFeedback()">Enviar Feedback</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentLang = 'pt-BR';
+        let feedbackType = 'working';
+        let isProblemTypeSelected = false;
+        
+        const translations = {
+            'pt-BR': {
+                modalTitle: 'Feedback do Ponto de Carga',
+                workingLabel: '✓ Funcionando',
+                problemLabel: '⚠ Problema',
+                problemSelectLabel: 'Selecione o tipo de problema:',
+                pointName: 'Ponto de Carga - Berlin Mitte',
+                pointAddress: 'Mitte, Berlin',
+                commentLabel: 'Comentário (opcional)',
+                placeholder: 'Deixe seu comentário aqui (máx 500 caracteres)...',
+                cancelBtn: 'Cancelar',
+                submitBtn: 'Enviar Feedback',
+                problems: ['Carregador não está funcionando', 'Conector incompatível ou danificado', 'Não está fornecendo energia', 'Ponto inacessível (bloqueado/fechado)', 'Vaga ocupada por veículo não elétrico', 'Equipamento danificado fisicamente', 'Outro'],
+                submitSuccess: 'Feedback enviado com sucesso!',
+                selectProblem: 'Selecione o tipo de problema',
+                problemRequired: 'O tipo de problema é obrigatório'
+            },
+            'en': {
+                modalTitle: 'Charging Point Feedback',
+                workingLabel: '✓ Working',
+                problemLabel: '⚠ Problem',
+                problemSelectLabel: 'Select problem type:',
+                pointName: 'Charging Point - Berlin Mitte',
+                pointAddress: 'Mitte, Berlin',
+                commentLabel: 'Comment (optional)',
+                placeholder: 'Leave your comment here (max 500 characters)...',
+                cancelBtn: 'Cancel',
+                submitBtn: 'Submit Feedback',
+                problems: ['Charger not working', 'Incompatible or damaged connector', 'Not providing power', 'Point inaccessible (blocked/closed)', 'Parking spot occupied by non-electric vehicle', 'Equipment physically damaged', 'Other'],
+                submitSuccess: 'Feedback submitted successfully!',
+                selectProblem: 'Select problem type',
+                problemRequired: 'Problem type is required'
+            }
+        };
+        
+        function toggleModal() {
+            const modal = document.getElementById('feedbackModal');
+            const isHidden = modal.style.display === 'none' || !modal.style.display;
+            
+            if (isHidden) {
+                modal.style.display = 'flex';
+                updateLanguage();
+            } else {
+                modal.style.display = 'none';
+            }
+        }
+        
+        function updateLanguage() {
+            const t = translations[currentLang];
+            
+            document.getElementById('modal-title').textContent = t.modalTitle;
+            document.getElementById('working-label').textContent = t.workingLabel;
+            document.getElementById('problem-label').textContent = t.problemLabel;
+            document.getElementById('problem-select-label').textContent = t.problemSelectLabel;
+            document.getElementById('point-name').textContent = t.pointName;
+            document.getElementById('point-address').textContent = t.pointAddress;
+            document.getElementById('comment-label').textContent = t.commentLabel;
+            document.getElementById('comment').placeholder = t.placeholder;
+            document.getElementById('cancel-btn').textContent = t.cancelBtn;
+            document.getElementById('submit-btn').textContent = t.submitBtn;
+            
+            // Update problem options
+            const select = document.getElementById('problem-type');
+            select.innerHTML = '<option value="" disabled selected>' + t.selectProblem + '</option>';
+            t.problems.forEach(problem => {
+                const option = document.createElement('option');
+                option.value = problem;
+                option.textContent = problem;
+                select.appendChild(option);
+            });
+        }
+        
+        function selectFeedback(type, element) {
+            feedbackType = type;
+            
+            // Update selected class
+            document.querySelectorAll('.radio-option').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            // Update radio input
+            element.querySelector('.radio-input').checked = true;
+            
+            // Toggle problem options
+            const problemOptions = document.getElementById('problem-options');
+            if (type === 'problem') {
+                problemOptions.classList.add('visible');
+                document.getElementById('problem-type').disabled = false;
+            } else {
+                problemOptions.classList.remove('visible');
+                document.getElementById('problem-type').disabled = true;
+                document.getElementById('problem-type').value = '';
+                isProblemTypeSelected = false;
+            }
+            
+            updateSubmitButton();
+        }
+        
+        function handleFeedbackChange() {
+            const selected = document.querySelector('input[name="feedback"]:checked').value;
+            selectFeedback(selected, document.querySelector('input[name="feedback"]:checked').closest('.radio-option'));
+        }
+        
+        function updateCharCounter() {
+            const count = document.getElementById('comment').value.length;
+            document.getElementById('char-count').textContent = count;
+        }
+        
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submit-btn');
+            const problemSelect = document.getElementById('problem-type');
+            
+            if (feedbackType === 'problem') {
+                isProblemTypeSelected = problemSelect.value !== '';
+                submitBtn.disabled = !isProblemTypeSelected;
+            } else {
+                submitBtn.disabled = false;
+            }
+        }
+        
+        function submitFeedback() {
+            if (feedbackType === 'problem' && document.getElementById('problem-type').value === '') {
+                alert(translations[currentLang].problemRequired);
+                return;
+            }
+            
+            alert(translations[currentLang].submitSuccess);
+            toggleModal();
+            
+            // In real app, would submit to API
+            console.log('Feedback submitted:', { type: feedbackType, problemType: feedbackType === 'problem' ? document.getElementById('problem-type').value : null, comment: document.getElementById('comment').value });
+        }
+        
+        // Initialize
+        document.querySelector('input[name="feedback"]:checked').closest('.radio-option').classList.add('selected');
+        
+        // Add language toggle
+        const langToggle = document.createElement('div');
+        langToggle.style.position = 'fixed';
+        langToggle.style.top = '20px';
+        langToggle.style.right = '20px';
+        langToggle.innerHTML = `
+            <button class="btn" onclick="currentLang='pt-BR'; updateLanguage()" style="background: #667eea; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">PT</button>
+            <button class="btn" onclick="currentLang='en'; updateLanguage()" style="background: white; color: #667eea; border: 2px solid #667eea; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-left: 8px;">EN</button>
+        `;
+        document.body.appendChild(langToggle);
+    </script>
+</body>
+</html>
