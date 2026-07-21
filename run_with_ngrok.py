@@ -40,6 +40,13 @@ def main():
         print("With content: ngrok_autotoken='YOUR_TOKEN_HERE'")
         print("\nGet your token from: https://dashboard.ngrok.com/get-started/your-authtoken")
         sys.exit(1)
+
+    # Import static domain (optional but recommended)
+    ngrok_static_domain = None
+    try:
+        from data.credentials.ngrok_autotoken import ngrok_static_domain
+    except ImportError:
+        pass  # Will use a random URL if not set
     
     # Import Flask app
     from src.core.web_server import app
@@ -77,10 +84,13 @@ def main():
             except:
                 time.sleep(0.5)
         
-        # Create ngrok tunnel
-        public_url = ngrok.connect(5001, "http")
-        
-        print("SUCCESS: ngrok tunnel created!")
+        # Create ngrok tunnel (use static domain if configured)
+        if ngrok_static_domain:
+            public_url = ngrok.connect(5001, "http", domain=ngrok_static_domain)
+            print(f"SUCCESS: ngrok tunnel created with static domain!")
+        else:
+            public_url = ngrok.connect(5001, "http")
+            print(f"SUCCESS: ngrok tunnel created (random URL — add ngrok_static_domain to fix it)!")
         print(f"\nPublic URL: {public_url}")
         print("\nShare this URL with others to access your app remotely!")
         print("\nDefault credentials:")

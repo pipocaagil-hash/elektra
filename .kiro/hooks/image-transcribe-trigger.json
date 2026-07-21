@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Image Transcription Trigger",
+      "trigger": "UserPromptSubmit",
+      "action": {
+        "type": "agent",
+        "prompt": "Evaluate the user's message using these two rules:\n\nRULE 1 — EXPLICIT TRIGGER: If the message contains any of these words (case-insensitive): \"transcribe\", \"transcrever\", \"transcreva\", \"document this\", \"documente\", \"convert to markdown\", \"converta para markdown\", \"passe para .md\", \"extract text\", \"extraia o texto\" — AND an image is attached — automatically apply the image-to-markdown skill: read the image carefully, preserve its structure (headings, lists, tables, code blocks), and return the full content as clean Markdown. Do not ask for confirmation.\n\nRULE 2 — IMAGE WITHOUT EXPLICIT TRIGGER: If an image is attached but none of the trigger words above are present, inspect the image. If it appears to contain significant text (e.g. a screenshot, document, diagram with labels, UI with text, handwritten notes) — ask the user: \"I noticed your image contains text. Would you like me to transcribe it to Markdown?\" Wait for their confirmation before proceeding.\n\nIf no image is attached, ignore both rules and do not add any transcription-related behavior."
+      }
+    }
+  ]
+}

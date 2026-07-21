@@ -20,6 +20,7 @@ from src.utils.calc_functions import (
     add_full_route_and_save_map, plot_route_from_csv
 )
 from src.utils.csv_helpers import find_start_location, display_destinations_menu, get_destination_by_index, get_destinations
+from src.core.api import api as api_blueprint
 
 
 
@@ -29,6 +30,11 @@ TEMPLATES_DIR = os.path.join(SRC_DIR, 'templates')
 
 app = Flask(__name__, template_folder=TEMPLATES_DIR)
 app.secret_key = os.urandom(24)  # Secure secret key for sessions
+
+# Register REST API blueprint
+from flask_cors import CORS
+CORS(app, resources={r"/api/*": {"origins": "*"}})
+app.register_blueprint(api_blueprint)
 
 # Disable cache templates
 app.jinja_env.auto_reload = True

@@ -3,3 +3,5 @@ folium
 openrouteservice
 flask
 bcrypt
+PyJWT
+flask-cors

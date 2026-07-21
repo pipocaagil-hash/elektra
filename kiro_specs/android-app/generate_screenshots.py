@@ -20,15 +20,16 @@ OUT_DIR.mkdir(exist_ok=True)
 
 # ── mockup files ───────────────────────────────────────────────────────────────
 MOCKUPS = [
-    ("login-mockup.html",    "login-mockup"),
-    ("map-mockup.html",      "map-mockup"),
-    ("filter-mockup.html",   "filter-mockup"),
-    ("detail-mockup.html",   "detail-mockup"),
-    ("feedback-mockup.html", "feedback-mockup"),
-    ("checkin-mockup.html",  "checkin-mockup"),
-    ("reports-mockup.html",  "reports-mockup"),
-    ("settings-mockup.html", "settings-mockup"),
-    ("index.html",           "index"),
+    ("login-mockup.html",           "login-mockup"),
+    ("map-mockup.html",             "map-mockup"),
+    ("filter-mockup.html",          "filter-mockup"),
+    ("detail-mockup.html",          "detail-mockup"),
+    ("feedback-mockup.html",        "feedback-mockup"),
+    ("checkin-mockup.html",         "checkin-mockup"),
+    ("checkin-history-mockup.html", "checkin-history-mockup"),
+    ("reports-mockup.html",         "reports-mockup"),
+    ("settings-mockup.html",        "settings-mockup"),
+    ("index.html",                  "index"),
 ]
 
 PTBR_VARIANTS = [

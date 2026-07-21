@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in History Mockup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* Language toggle */
+        .lang-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 999;
+            display: flex;
+            gap: 8px;
+        }
+        .lang-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: 2px solid #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .lang-btn.active { background: #667eea; color: white; }
+        .lang-btn:not(.active) { background: white; color: #667eea; }
+
+        /* Device frame */
+        .device-frame {
+            max-width: 400px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Screen header */
+        .screen-header {
+            padding: 16px 20px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #667eea;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.2s;
+        }
+        .back-btn:hover { background: #f8f9ff; }
+        .screen-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            flex: 1;
+        }
+
+        /* Filter bar */
+        .filter-bar {
+            padding: 12px 16px;
+            background: white;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .date-filter {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #e1e1e1;
+            border-radius: 10px;
+            font-size: 14px;
+            color: #999;
+            background: #f8f9ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: not-allowed;
+        }
+        .date-filter i { color: #667eea; }
+        .date-filter span { font-size: 13px; }
+
+        /* Summary chip */
+        .summary-bar {
+            padding: 10px 16px;
+            background: #f8f9ff;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .summary-chip {
+            background: white;
+            border: 1px solid #e1e1e1;
+            border-radius: 20px;
+            padding: 4px 12px;
+            font-size: 12px;
+            color: #555;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .summary-chip i { color: #667eea; font-size: 11px; }
+
+        /* Content area */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px 80px;
+        }
+
+        /* Check-in card */
+        .checkin-card {
+            background: white;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .checkin-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+        }
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        .point-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+        .checkin-date {
+            font-size: 12px;
+            color: #888;
+            text-align: right;
+        }
+        .card-meta {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 8px;
+        }
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #555;
+        }
+        .meta-item i {
+            color: #667eea;
+            font-size: 12px;
+            width: 14px;
+        }
+        .checkin-notes {
+            font-size: 13px;
+            color: #777;
+            background: #f8f9ff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        .checkin-notes i { color: #667eea; margin-right: 6px; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            display: none;
+        }
+        .empty-state.visible { display: block; }
+        .empty-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 16px;
+        }
+        .empty-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .empty-sub {
+            font-size: 14px;
+            color: #888;
+        }
+
+        /* Pagination */
+        .pagination {
+            padding: 12px 16px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            bottom: 0;
+        }
+        .page-btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .page-btn:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+        }
+        .page-btn:disabled {
+            border-color: #ddd;
+            color: #bbb;
+            cursor: not-allowed;
+        }
+        .page-info {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        /* Bottom nav (same as map mockup) */
+        .bottom-nav {
+            background: white;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            position: sticky;
+            bottom: 0;
+            z-index: 200;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 16px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #666;
+            text-decoration: none;
+            flex: 1;
+            transition: color 0.2s;
+        }
+        .nav-item.active { color: #667eea; }
+        .nav-item:hover { color: #667eea; }
+        .nav-icon { font-size: 20px; }
+        .nav-label { font-size: 11px; font-weight: 500; }
+
+        @media (max-width: 480px) {
+            .device-frame { border-radius: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lang-toggle">
+        <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-pt" onclick="setLang('pt')">PT</button>
+    </div>
+
+    <div class="device-frame">
+
+        <!-- Header -->
+        <div class="screen-header">
+            <button class="back-btn" onclick="window.history.back()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="screen-title" id="screen-title">My Check-ins</div>
+        </div>
+
+        <!-- Date filter (non-functional placeholder) -->
+        <div class="filter-bar">
+            <div class="date-filter" title="Date filter — coming soon">
+                <i class="fas fa-calendar-alt"></i>
+                <span id="date-filter-label">Filter by date (coming soon)</span>
+            </div>
+        </div>
+
+        <!-- Summary bar -->
+        <div class="summary-bar">
+            <div class="summary-chip">
+                <i class="fas fa-bolt"></i>
+                <span id="total-label">12 check-ins</span>
+            </div>
+            <div class="summary-chip">
+                <i class="fas fa-clock"></i>
+                <span id="duration-label">Total: 18h 42m</span>
+            </div>
+        </div>
+
+        <!-- Check-in list -->
+        <div class="content">
+            <div id="checkin-list"></div>
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon"><i class="fas fa-bolt"></i></div>
+                <div class="empty-title" id="empty-title">No check-ins yet</div>
+                <div class="empty-sub" id="empty-sub">Your charging sessions will appear here.</div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+            <button class="page-btn" id="prev-btn" onclick="changePage(-1)" disabled>
+                <i class="fas fa-chevron-left"></i>
+                <span id="prev-label">Previous</span>
+            </button>
+            <span class="page-info" id="page-info">Page 1 of 2</span>
+            <button class="page-btn" id="next-btn" onclick="changePage(1)">
+                <span id="next-label">Next</span>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Bottom navigation -->
+        <div class="bottom-nav">
+            <button class="nav-item" onclick="navTo('map')">
+                <i class="fas fa-map nav-icon"></i>
+                <span class="nav-label" id="nav-map">Map</span>
+            </button>
+            <button class="nav-item active" onclick="navTo('checkins')">
+                <i class="fas fa-clock nav-icon"></i>
+                <span class="nav-label" id="nav-checkins">Check-ins</span>
+            </button>
+            <button class="nav-item" onclick="navTo('reports')">
+                <i class="fas fa-flag nav-icon"></i>
+                <span class="nav-label" id="nav-reports">Reports</span>
+            </button>
+            <button class="nav-item" onclick="navTo('settings')">
+                <i class="fas fa-cog nav-icon"></i>
+                <span class="nav-label" id="nav-settings">Settings</span>
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ── i18n ───────────────────────────────────────────────────────────────
+        const i18n = {
+            en: {
+                screenTitle: 'My Check-ins',
+                dateFilterLabel: 'Filter by date (coming soon)',
+                prevLabel: 'Previous',
+                nextLabel: 'Next',
+                emptyTitle: 'No check-ins yet',
+                emptySub: 'Your charging sessions will appear here.',
+                navMap: 'Map',
+                navCheckins: 'Check-ins',
+                navReports: 'Reports',
+                navSettings: 'Settings',
+                duration: 'Duration',
+                notes: 'Notes',
+                totalLabel: count => `${count} check-ins`,
+                totalDuration: 'Total: 18h 42m',
+                pageInfo: (cur, total) => `Page ${cur} of ${total}`,
+            },
+            pt: {
+                screenTitle: 'Meus Check-ins',
+                dateFilterLabel: 'Filtrar por data (em breve)',
+                prevLabel: 'Anterior',
+                nextLabel: 'Próximo',
+                emptyTitle: 'Nenhum check-in ainda',
+                emptySub: 'Suas sessões de recarga aparecerão aqui.',
+                navMap: 'Mapa',
+                navCheckins: 'Check-ins',
+                navReports: 'Reportes',
+                navSettings: 'Config',
+                duration: 'Duração',
+                notes: 'Notas',
+                totalLabel: count => `${count} check-ins`,
+                totalDuration: 'Total: 18h 42m',
+                pageInfo: (cur, total) => `Página ${cur} de ${total}`,
+            }
+        };
+
+        // ── Mock data (12 entries → 2 pages of 6) ─────────────────────────────
+        const mockData = [
+            { point: 'Berlin Mitte',       address: 'Mitte, Berlin',           date: 'Jul 18, 2026',  time: '09:14',  duration: '1h 23m', notes: 'Charger worked perfectly. Fast charge.' },
+            { point: 'Tiergarten',          address: 'Tiergarten, Berlin',      date: 'Jul 17, 2026',  time: '14:05',  duration: '0h 48m', notes: '' },
+            { point: 'Prenzlauer Berg',     address: 'Prenzlauer Berg, Berlin', date: 'Jul 16, 2026',  time: '18:32',  duration: '2h 10m', notes: 'Had to wait 10 min for the previous user.' },
+            { point: 'Friedrichshain',      address: 'Friedrichshain, Berlin',  date: 'Jul 14, 2026',  time: '11:00',  duration: '1h 05m', notes: '' },
+            { point: 'Charlottenburg',      address: 'Charlottenburg, Berlin',  date: 'Jul 12, 2026',  time: '08:45',  duration: '0h 55m', notes: 'Great spot, easy access.' },
+            { point: 'Neukölln',            address: 'Neukölln, Berlin',        date: 'Jul 10, 2026',  time: '16:20',  duration: '1h 40m', notes: '' },
+            { point: 'Kreuzberg',           address: 'Kreuzberg, Berlin',       date: 'Jul 08, 2026',  time: '13:10',  duration: '0h 37m', notes: 'Connector type 2 was slightly loose.' },
+            { point: 'Mitte CCS Hub',       address: 'Mitte, Berlin',           date: 'Jul 06, 2026',  time: '10:55',  duration: '0h 22m', notes: '' },
+            { point: 'Tempelhof',           address: 'Tempelhof, Berlin',       date: 'Jul 04, 2026',  time: '19:00',  duration: '1h 58m', notes: 'Long session, also grabbed coffee nearby.' },
+            { point: 'Schöneberg',          address: 'Schöneberg, Berlin',      date: 'Jul 02, 2026',  time: '07:30',  duration: '0h 45m', notes: '' },
+            { point: 'Lichtenberg',         address: 'Lichtenberg, Berlin',     date: 'Jun 30, 2026',  time: '21:15',  duration: '2h 00m', notes: 'Night charge, very quiet.' },
+            { point: 'Spandau Tesla Hub',   address: 'Spandau, Berlin',         date: 'Jun 28, 2026',  time: '12:40',  duration: '0h 30m', notes: '' },
+        ];
+
+        const PAGE_SIZE = 6;
+        let currentPage = 1;
+        let lang = 'en';
+
+        // ── Render ─────────────────────────────────────────────────────────────
+        function render() {
+            const t = i18n[lang];
+            const totalPages = Math.ceil(mockData.length / PAGE_SIZE);
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const pageItems = mockData.slice(start, start + PAGE_SIZE);
+
+            // Header / labels
+            document.getElementById('screen-title').textContent = t.screenTitle;
+            document.getElementById('date-filter-label').textContent = t.dateFilterLabel;
+            document.getElementById('prev-label').textContent = t.prevLabel;
+            document.getElementById('next-label').textContent = t.nextLabel;
+            document.getElementById('empty-title').textContent = t.emptyTitle;
+            document.getElementById('empty-sub').textContent = t.emptySub;
+            document.getElementById('nav-map').textContent = t.navMap;
+            document.getElementById('nav-checkins').textContent = t.navCheckins;
+            document.getElementById('nav-reports').textContent = t.navReports;
+            document.getElementById('nav-settings').textContent = t.navSettings;
+            document.getElementById('total-label').textContent = t.totalLabel(mockData.length);
+            document.getElementById('duration-label').textContent = t.totalDuration;
+            document.getElementById('page-info').textContent = t.pageInfo(currentPage, totalPages);
+
+            // Pagination buttons
+            document.getElementById('prev-btn').disabled = currentPage === 1;
+            document.getElementById('next-btn').disabled = currentPage === totalPages;
+
+            // List
+            const list = document.getElementById('checkin-list');
+            const empty = document.getElementById('empty-state');
+
+            if (pageItems.length === 0) {
+                list.innerHTML = '';
+                empty.classList.add('visible');
+                return;
+            }
+            empty.classList.remove('visible');
+
+            list.innerHTML = pageItems.map(item => `
+                <div class="checkin-card">
+                    <div class="card-top">
+                        <div class="point-name">${item.point}</div>
+                        <div class="checkin-date">
+                            <div>${item.date}</div>
+                            <div>${item.time}</div>
+                        </div>
+                    </div>
+                    <div class="card-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${item.address}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-clock"></i>
+                            <span>${item.duration}</span>
+                        </div>
+                    </div>
+                    ${item.notes ? `
+                    <div class="checkin-notes">
+                        <i class="fas fa-comment-alt"></i>${item.notes}
+                    </div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        // ── Controls ───────────────────────────────────────────────────────────
+        function changePage(delta) {
+            const totalPages = Math.ceil(mockData.length / PAGE_SIZE);
+            currentPage = Math.max(1, Math.min(totalPages, currentPage + delta));
+            render();
+            document.querySelector('.content').scrollTop = 0;
+        }
+
+        function setLang(l) {
+            lang = l;
+            document.getElementById('btn-en').classList.toggle('active', l === 'en');
+            document.getElementById('btn-pt').classList.toggle('active', l === 'pt');
+            render();
+        }
+
+        function navTo(screen) {
+            const links = {
+                map: 'map-mockup.html',
+                checkins: 'checkin-history-mockup.html',
+                reports: 'reports-mockup.html',
+                settings: 'settings-mockup.html'
+            };
+            if (links[screen] && screen !== 'checkins') {
+                window.location.href = links[screen];
+            }
+        }
+
+        // ── Init ───────────────────────────────────────────────────────────────
+        render();
+    </script>
+</body>
+</html>
