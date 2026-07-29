@@ -52,7 +52,7 @@ def main():
     from src.core.web_server import app
     
     print("Starting ngrok tunnel...")
-    print("   Forwarding: ngrok -> http://localhost:5001\n")
+    print("   Forwarding: ngrok -> http://localhost:5000\n")
     
     try:
         from pyngrok import ngrok
@@ -66,7 +66,7 @@ def main():
             target=lambda: app.run(
                 debug=False,
                 host='0.0.0.0',
-                port=5001,
+                port=5000,
                 use_reloader=False
             ),
             daemon=True
@@ -79,7 +79,7 @@ def main():
         max_wait = 10
         for i in range(max_wait):
             try:
-                requests.get('http://localhost:5001', timeout=1)
+                requests.get('http://localhost:5000', timeout=1)
                 break
             except:
                 time.sleep(0.5)
@@ -89,7 +89,7 @@ def main():
             public_url = ngrok.connect(5001, "http", domain=ngrok_static_domain)
             print(f"SUCCESS: ngrok tunnel created with static domain!")
         else:
-            public_url = ngrok.connect(5001, "http")
+            public_url = ngrok.connect(5000, "http")
             print(f"SUCCESS: ngrok tunnel created (random URL — add ngrok_static_domain to fix it)!")
         print(f"\nPublic URL: {public_url}")
         print("\nShare this URL with others to access your app remotely!")
